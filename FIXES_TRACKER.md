@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | F1 | DONE | src/enhanced_fundamental_analyzer.py; tests/test_signal_bug_fixes.py; FIXES_TRACKER.md | Normalize weighted component scores by total component weight to 0-100; audited all `overall_score` reads (decision engine thresholds, integrated logging) | `pytest -q tests/test_signal_bug_fixes.py::test_fundamental_score_is_normalized_to_zero_to_100` | Prior failing test showed score 10.0 and grade D; decision engine expects 55/75 |
 | F2 | DONE | nifty50_weekly_integrated_analysis.py; tests/test_signal_bug_fixes.py; FIXES_TRACKER.md | Use high/low from the 20 completed sessions before the latest candle; fall back to current price when fewer than 20 prior sessions exist | `pytest -q tests/test_signal_bug_fixes.py::test_breakout_range_uses_twenty_sessions_before_today` | Synthetic last candle has extreme high/low and is excluded |
-| F3 | TODO | — | — | Synthetic target and buy-zone tests | Phase 1 |
+| F3 | DONE | src/enhanced_technical_analyzer.py; tests/test_signal_bug_fixes.py; FIXES_TRACKER.md | Set first target to prior high plus prior range and buy-zone high to entry × 1.01; kept existing R:R cutoffs | `pytest -q tests/test_signal_bug_fixes.py::test_breakout_setup_has_entry_relative_zone_and_range_target` | Prior test exposed a 106.05 zone ceiling and negative R:R below 110 entry |
 | F4 | TODO | — | — | Synthetic RSI tests including zero loss | Phase 1 |
 | F5 | TODO | — | — | Synthetic MultiIndex index-frame tests | Phase 1 |
 | F6 | TODO | — | — | Synthetic decision-path tests for BUY/HOLD/SELL | Validity definition requires user input |

@@ -290,9 +290,9 @@ class EnhancedTechnicalAnalyzer:
     ) -> TradeSetup:
         """Build complete trade setup with targets and stops."""
         
-        # Buy zone: Current price to recent high + 1% buffer
+        # Buy zone: Current price to a 1% entry buffer
         buy_zone_low = price
-        buy_zone_high = high_20 * 1.01
+        buy_zone_high = price * 1.01
         
         # Invalidation (stop loss): Structural support or 2x ATR below
         invalidation_1 = levels.support_zone_low
@@ -303,7 +303,7 @@ class EnhancedTechnicalAnalyzer:
         
         # Target zones: Use swing highs and Fibonacci
         fib_extension = price + (price - low_20) * 1.618  # 161.8% extension
-        target_zone_low = high_20 * 1.02
+        target_zone_low = high_20 + (high_20 - low_20)
         target_zone_high = fib_extension
         target_basis = f"Swing high + Fib extension (161.8%)"
         

@@ -4,6 +4,12 @@ from src.enhanced_fundamental_analyzer import (
     EnhancedFundamentalAnalyzer,
     StockCategory,
 )
+from src.enhanced_technical_analyzer import (
+    BreakoutConfirmation,
+    EnhancedTechnicalAnalyzer,
+    SetupType,
+    StructuralLevels,
+)
 from nifty50_weekly_integrated_analysis import IntegratedAnalysisEngine
 
 
@@ -45,3 +51,20 @@ def test_breakout_range_uses_twenty_sessions_before_today():
 
     assert prior_high == 119
     assert prior_low == 80
+
+
+def test_breakout_setup_has_entry_relative_zone_and_range_target():
+    setup = EnhancedTechnicalAnalyzer._build_trade_setup(
+        setup_type=SetupType.CONSOLIDATION_BREAKOUT,
+        price=110,
+        breakout=BreakoutConfirmation(True, [], [], 2.0, 60, True),
+        levels=StructuralLevels(support_zone_low=90),
+        atr=5,
+        high_20=105,
+        low_20=90,
+        vwap=None,
+    )
+
+    assert setup.buy_zone_high == 111.1
+    assert setup.target_zone_low == 120
+    assert setup.rr_ratio is not None and setup.rr_ratio > 0
