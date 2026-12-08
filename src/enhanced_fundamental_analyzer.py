@@ -19,6 +19,7 @@ SECTOR WEIGHTING:
 from dataclasses import dataclass
 from typing import Dict, List, Tuple, Optional
 from enum import Enum
+import math
 
 
 class StockCategory(Enum):
@@ -37,7 +38,7 @@ class StockCategory(Enum):
 class FundamentalComponent:
     """Individual fundamental metric with evaluation."""
     name: str
-    value: float
+    value: Optional[float]
     weight: float                    # % of total score for this sector
     threshold_buy: float             # Green zone
     threshold_hold: float            # Yellow zone
@@ -53,6 +54,7 @@ class EnhancedFundamentalAnalysis:
     category: StockCategory
     
     overall_score: float             # 0-100
+    validity: str                    # "VALID", "WEAK", or "INVALID"
     grade: str                       # A+ to F
     
     components: List[FundamentalComponent]
@@ -167,12 +169,35 @@ class EnhancedFundamentalAnalyzer:
         Returns detailed analysis with bull/bear cases and invalidation conditions.
         """
         
+        missing_roe = EnhancedFundamentalAnalyzer._is_missing_metric(roe)
+        missing_debt = EnhancedFundamentalAnalyzer._is_missing_metric(debt_equity)
+        missing_growth = EnhancedFundamentalAnalyzer._is_missing_metric(revenue_growth)
+        missing_required = (
+            missing_roe
+            or missing_growth
+            or (category != StockCategory.FINANCIALS and missing_debt)
+        )
+
+        # Required missing metrics remain visible as missing and earn no component points.
+        score_roe = 0.0 if missing_roe else roe
+        score_debt = 0.0 if missing_debt else debt_equity
+        score_growth = 0.0 if missing_growth else revenue_growth
+
         # Step 1: Evaluate each component
         components = EnhancedFundamentalAnalyzer._evaluate_components(
-            symbol, category, pe_ratio, peg_ratio, roe, roce,
-            debt_equity, current_ratio, profit_margin, revenue_growth,
+            symbol, category, pe_ratio, peg_ratio, score_roe, roce,
+            score_debt, current_ratio, profit_margin, score_growth,
             fcf, npa_ratio, dividend_yield
         )
+        for component, missing in (
+            (components[0], missing_roe),
+            (components[2], missing_debt),
+            (components[3], missing_growth),
+        ):
+            if missing:
+                component.value = None
+                component.score = 0.0
+                component.assessment = "Missing"
         
         # Step 2: Calculate weighted score
         total_weight = sum(c.weight for c in components)
@@ -195,19 +220,29 @@ class EnhancedFundamentalAnalyzer:
         
         # Step 5: Quality assessment
         quality = EnhancedFundamentalAnalyzer._assess_quality(
-            profit_margin, fcf, components, roe, roce
+            profit_margin, fcf, components, score_roe, roce
         )
-        balance = EnhancedFundamentalAnalyzer._assess_balance_sheet(
-            debt_equity, current_ratio, npa_ratio
+        balance = (
+            "Unknown"
+            if missing_debt
+            else EnhancedFundamentalAnalyzer._assess_balance_sheet(
+                debt_equity, current_ratio, npa_ratio
+            )
         )
         moat = EnhancedFundamentalAnalyzer._assess_moat(
-            roe, revenue_growth, category
+            score_roe, score_growth, category
+        )
+        validity = (
+            "INVALID"
+            if missing_required
+            else "WEAK" if overall_score < 55 else "VALID"
         )
         
         return EnhancedFundamentalAnalysis(
             symbol=symbol,
             category=category,
             overall_score=overall_score,
+            validity=validity,
             grade=grade,
             components=components,
             bull_case=bull_case,
@@ -219,6 +254,15 @@ class EnhancedFundamentalAnalyzer:
             balance_sheet_health=balance,
             business_moat=moat,
         )
+
+    @staticmethod
+    def _is_missing_metric(value) -> bool:
+        if value is None:
+            return True
+        try:
+            return not math.isfinite(float(value))
+        except (TypeError, ValueError):
+            return True
     
     @staticmethod
     def _evaluate_components(

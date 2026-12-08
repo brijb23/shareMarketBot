@@ -1257,7 +1257,9 @@ class IntegratedAnalysisEngine:
             # STEP 9: CONFIDENCE QUANTIFICATION (Module: ConfidenceQuantifier)
             # ================================================================
             # Extract setup type from trade setup
-            setup_type_obj = enhanced_tech_analysis.setup_type if enhanced_tech_analysis.setup_type else ConfSetupType.NO_SETUP
+            setup_type_obj = self._confidence_setup_type(
+                enhanced_tech_analysis.setup_type
+            )
             
             # Derive other parameters needed for quantify
             sector_map = {
@@ -1392,13 +1394,18 @@ class IntegratedAnalysisEngine:
             self.diagnostics.record_fundamental_score(
                 score=enhanced_fund_analysis.overall_score,
                 sector=fundamental_data.get('sector', 'UNKNOWN'),
-                validity='VALID' if getattr(enhanced_fund_analysis, 'validity', 'VALID') == 'VALID' else 'WEAK'
+                validity=enhanced_fund_analysis.validity
             )
+
+            decision_value = getattr(
+                investment_view.decision, "value", investment_view.decision
+            )
+            decision_value = str(decision_value).upper()
             
             # Add investment view decision to diagnostics
-            if str(investment_view.decision) == 'ACCUMULATE':
+            if decision_value == 'ACCUMULATE':
                 self.diagnostics.buy_signals += 1
-            elif str(investment_view.decision) == 'HOLD':
+            elif decision_value == 'HOLD':
                 self.diagnostics.hold_signals += 1
             else:
                 self.diagnostics.sell_signals += 1
@@ -1410,9 +1417,10 @@ class IntegratedAnalysisEngine:
                 'formatted_report': formatted_output,
                 'ticker': ticker,
                 'current_price': current_price,
-                'decision': str(investment_view.decision),
-                'target_price': getattr(trade_setup, 'target_price', 0),
-                'stop_loss': getattr(trade_setup, 'stop_loss', 0),
+                'decision': decision_value,
+                'target_price': trade_setup.target_zone_low if trade_setup else 0,
+                'stop_loss': trade_setup.invalidation_level if trade_setup else 0,
+                'trade_setup_status': trade_setup.status if trade_setup else None,
                 'scores': {
                     'fundamental_score': enhanced_fund_analysis.overall_score,
                     'technical_score': confidence_report.total_score,
@@ -1545,28 +1553,34 @@ class IntegratedAnalysisEngine:
     
     def _make_raw_decision(self, fund_analysis, tech_analysis, market_regime, confidence):
         """Make raw decision before uncertainty adjustment"""
-        try:
-            # Check fundamental validity
-            if fund_analysis.validity == 'INVALID':
-                return 'AVOID'
-            
-            # Check market regime
-            if market_regime.regime_type == MarketRegimeType.RISK_OFF:
-                return 'HOLD'
-            
-            # Check technical setup
-            if tech_analysis.setup_type == TechSetupType.NO_TRADE:
-                return 'HOLD'
-            
-            # Combine signals
-            if fund_analysis.validity == 'VALID' and tech_analysis.setup_type != TechSetupType.NO_TRADE and confidence > 60:
-                return 'BUY'
-            elif fund_analysis.validity == 'WEAK':
-                return 'HOLD'
-            else:
-                return 'HOLD'
-        except:
+        # Invalid or weak fundamentals must not be promoted by technical signals.
+        if fund_analysis.validity == 'INVALID':
+            return 'AVOID'
+
+        if market_regime.regime_type == MarketRegimeType.RISK_OFF:
             return 'HOLD'
+
+        if tech_analysis.setup_type == TechSetupType.NO_TRADE:
+            return 'HOLD'
+
+        if fund_analysis.validity == 'VALID' and tech_analysis.setup_type != TechSetupType.NO_TRADE and confidence > 60:
+            return 'BUY'
+        elif fund_analysis.validity == 'WEAK':
+            return 'HOLD'
+        return 'HOLD'
+
+    @staticmethod
+    def _confidence_setup_type(technical_setup_type):
+        """Map the technical analyzer enum to the confidence quantifier enum."""
+        if technical_setup_type == TechSetupType.NO_TRADE:
+            return ConfSetupType.NO_SETUP
+        if technical_setup_type == TechSetupType.TREND_CONTINUATION:
+            return ConfSetupType.TREND_CONTINUATION_BUY
+        if technical_setup_type == TechSetupType.BREAKOUT_RETEST:
+            return ConfSetupType.BREAKOUT_RETEST
+        if technical_setup_type == TechSetupType.CONSOLIDATION_BREAKOUT:
+            return ConfSetupType.BREAKOUT_RETEST
+        return ConfSetupType.NO_SETUP
 
 
 # ============================================================================

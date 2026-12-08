@@ -121,3 +121,5 @@ def test_integrated_index_data_flattens_yfinance_columns(monkeypatch):
     assert result is not None
     assert not isinstance(result.columns, pd.MultiIndex)
     assert result["Close"].iloc[-1] == 209.0
+
+
