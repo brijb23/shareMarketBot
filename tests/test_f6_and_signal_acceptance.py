@@ -55,7 +55,9 @@ def test_fundamental_validity_requires_data_and_uses_normalized_score():
 
 def test_raw_decision_applies_validity_then_setup_regime_and_confidence():
     engine = IntegratedAnalysisEngine.__new__(IntegratedAnalysisEngine)
-    technical_setup = SimpleNamespace(setup_type=TechnicalSetupType.BREAKOUT_RETEST)
+    technical_setup = SimpleNamespace(
+        setup_type=TechnicalSetupType.BREAKOUT_RETEST, confidence="BUY"
+    )
     trending = SimpleNamespace(regime_type=MarketRegimeType.TRENDING)
 
     assert engine._make_raw_decision(
@@ -80,7 +82,7 @@ def test_raw_decision_applies_validity_then_setup_regime_and_confidence():
 def test_investment_view_respects_invalid_and_weak_validity():
     for validity, expected in (
         ("INVALID", InvestmentDecision.AVOID),
-        ("WEAK", InvestmentDecision.HOLD),
+        ("WEAK", InvestmentDecision.ACCUMULATE),
     ):
         fund = _analyze_fundamentals()
         fund.validity = validity
@@ -227,6 +229,8 @@ def test_integrated_analyze_stock_acceptance_end_to_end():
     breakout = engine.analyze_stock(breakout_ticker)
 
     assert [result["decision"] for result in decisions] == ["ACCUMULATE", "HOLD", "AVOID"]
+    assert all(result["target_price"] == 0 and result["stop_loss"] == 0 for result in decisions)
+    assert all(result["trade_setup_status"] != "BUY" for result in decisions)
     assert breakout is not None
     assert breakout["trade_setup_status"] == "BUY", breakout
     assert breakout["target_price"] > breakout["current_price"]

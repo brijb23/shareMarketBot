@@ -1413,13 +1413,14 @@ class IntegratedAnalysisEngine:
             self.logger.info(f"[✓ DONE] {ticker} analysis complete - Signal: {investment_view.decision}")
             
             # Return both formatted text and structured data
+            target_price, stop_loss = self._trade_levels_for_result(trade_setup)
             return {
                 'formatted_report': formatted_output,
                 'ticker': ticker,
                 'current_price': current_price,
                 'decision': decision_value,
-                'target_price': trade_setup.target_zone_low if trade_setup else 0,
-                'stop_loss': trade_setup.invalidation_level if trade_setup else 0,
+                'target_price': target_price,
+                'stop_loss': stop_loss,
                 'trade_setup_status': trade_setup.status if trade_setup else None,
                 'scores': {
                     'fundamental_score': enhanced_fund_analysis.overall_score,
@@ -1556,6 +1557,8 @@ class IntegratedAnalysisEngine:
         # Invalid or weak fundamentals must not be promoted by technical signals.
         if fund_analysis.validity == 'INVALID':
             return 'AVOID'
+        if fund_analysis.validity == 'WEAK':
+            return 'HOLD'
 
         if market_regime.regime_type == MarketRegimeType.RISK_OFF:
             return 'HOLD'
@@ -1563,11 +1566,19 @@ class IntegratedAnalysisEngine:
         if tech_analysis.setup_type == TechSetupType.NO_TRADE:
             return 'HOLD'
 
-        if fund_analysis.validity == 'VALID' and tech_analysis.setup_type != TechSetupType.NO_TRADE and confidence > 60:
-            return 'BUY'
-        elif fund_analysis.validity == 'WEAK':
+        if tech_analysis.confidence != 'BUY':
             return 'HOLD'
+
+        if fund_analysis.validity == 'VALID' and confidence > 60:
+            return 'BUY'
         return 'HOLD'
+
+    @staticmethod
+    def _trade_levels_for_result(trade_setup):
+        """Expose target and stop only for a confirmed BUY trade setup."""
+        if trade_setup is None or trade_setup.status != 'BUY':
+            return 0, 0
+        return trade_setup.target_zone_low, trade_setup.invalidation_level
 
     @staticmethod
     def _confidence_setup_type(technical_setup_type):
