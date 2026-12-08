@@ -998,7 +998,7 @@ class IntegratedDataFetcher:
             self.logger.warning(f"{ticker}: CSV file not found, fetching from yfinance")
             stock = yf.Ticker(ticker)
             info = stock.info
-            from populate_fundamentals import calculate_roce
+            from populate_fundamentals import calculate_revenue_cagr, calculate_roce
             
             fundamentals = {
                 'pe_ratio': _numeric_or_nan(info.get('trailingPE')),
@@ -1008,7 +1008,9 @@ class IntegratedDataFetcher:
                 'roce': calculate_roce(stock.financials, stock.balance_sheet),
                 'debt_to_equity': _numeric_or_nan(info.get('debtToEquity'), 0.01),
                 'current_ratio': _numeric_or_nan(info.get('currentRatio')),
-                'revenue_cagr_5yr': _numeric_or_nan(info.get('revenueGrowth'), 100),
+                'revenue_cagr_5yr': _numeric_or_nan(
+                    calculate_revenue_cagr(stock.financials)
+                ),
                 'eps_cagr_5yr': _numeric_or_nan(info.get('earningsGrowth'), 100),
                 'profit_cagr_5yr': _numeric_or_nan(info.get('earningsGrowth'), 100),
                 'net_profit_margin': _numeric_or_nan(info.get('profitMargins'), 100),

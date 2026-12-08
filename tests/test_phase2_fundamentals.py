@@ -236,3 +236,53 @@ def test_d7_confidence_does_not_score_or_publish_unbacked_win_rates():
     assert "win rate" not in output
     assert "similar trades" not in output
     assert "win (" not in output
+
+
+def test_d8_revenue_cagr_is_shared_and_requires_three_annual_points(monkeypatch, tmp_path):
+    class SyntheticTicker:
+        info = {
+            "revenueGrowth": 0.99,
+            "returnOnEquity": 0.2,
+            "debtToEquity": 20,
+            "trailingPE": 20,
+        }
+        financials = pd.DataFrame(
+            [[144.0, 121.0, 100.0]],
+            index=["Operating Revenue"],
+            columns=pd.to_datetime(["2025-03-31", "2024-03-31", "2023-03-31"]),
+        )
+        balance_sheet = pd.DataFrame()
+        cashflow = pd.DataFrame()
+
+    monkeypatch.setattr(populate_fundamentals.yf, "Ticker", lambda ticker: SyntheticTicker())
+    generated = populate_fundamentals.fetch_fundamental_data("SYNTH.NS")
+    assert generated["revenue_cagr"] == 20.0
+
+    csv_path = tmp_path / "SYNTH.NS.csv"
+    pd.DataFrame([{
+        "symbol": "SYNTH.NS", "date": "2026-01-01",
+        "revenue_cagr": generated["revenue_cagr"],
+    }]).to_csv(csv_path, index=False)
+    monkeypatch.setattr(integrated_module.Config, "FUNDAMENTAL_DATA_DIR", tmp_path)
+    csv_loaded = IntegratedDataFetcher(logging.getLogger("synthetic-d8-csv")).load_fundamental_data(
+        "SYNTH.NS"
+    )
+    assert csv_loaded["revenue_cagr_5yr"] == 20.0
+
+    csv_path.unlink()
+    monkeypatch.setattr(integrated_module.yf, "Ticker", lambda ticker: SyntheticTicker())
+    live_loaded = IntegratedDataFetcher(logging.getLogger("synthetic-d8-live")).load_fundamental_data(
+        "SYNTH.NS"
+    )
+    assert live_loaded["revenue_cagr_5yr"] == 20.0
+
+    class TwoYearTicker(SyntheticTicker):
+        financials = SyntheticTicker.financials.iloc[:, :2]
+
+    monkeypatch.setattr(populate_fundamentals.yf, "Ticker", lambda ticker: TwoYearTicker())
+    assert populate_fundamentals.fetch_fundamental_data("SHORT.NS")["revenue_cagr"] is None
+    monkeypatch.setattr(integrated_module.yf, "Ticker", lambda ticker: TwoYearTicker())
+    short_live = IntegratedDataFetcher(logging.getLogger("synthetic-d8-short")).load_fundamental_data(
+        "SHORT.NS"
+    )
+    assert pd.isna(short_live["revenue_cagr_5yr"])

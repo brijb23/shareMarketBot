@@ -40,6 +40,34 @@ def calculate_roce(financials, balance_sheet):
     return round(ebit / capital_employed * 100, 1)
 
 
+def calculate_revenue_cagr(financials):
+    """Calculate annual revenue CAGR from at least three annual observations."""
+    if financials is None or financials.empty:
+        return None
+    revenue_row = next(
+        (name for name in ("Total Revenue", "Operating Revenue") if name in financials.index),
+        None,
+    )
+    if revenue_row is None:
+        return None
+    observations = []
+    for column, value in financials.loc[revenue_row].items():
+        period = pd.to_datetime(column, errors="coerce")
+        number = _number_or_none(value)
+        if pd.isna(period) or number is None:
+            continue
+        observations.append((period, number))
+    observations.sort(key=lambda observation: observation[0])
+    if len(observations) < 3:
+        return None
+    first_date, first_revenue = observations[0]
+    last_date, last_revenue = observations[-1]
+    years = (last_date - first_date).days / 365.25
+    if years < 2 or first_revenue <= 0 or last_revenue <= 0:
+        return None
+    return round(((last_revenue / first_revenue) ** (1 / years) - 1) * 100, 1)
+
+
 def _number_or_none(value, scale=1.0):
     try:
         number = float(value) * scale
@@ -62,16 +90,10 @@ def fetch_fundamental_data(ticker):
         except Exception:
             balance_sheet = pd.DataFrame()
         
-        # Calculate growth rates from financials if available
+        # Use the same multi-year revenue CAGR for CSV and live analysis.
         try:
+            revenue_cagr = calculate_revenue_cagr(financials)
             if not financials.empty and len(financials.columns) >= 2:
-                # Revenue CAGR (using most recent 2 years)
-                revenues = financials.loc['Total Revenue'] if 'Total Revenue' in financials.index else None
-                if revenues is not None and len(revenues) >= 2:
-                    revenue_cagr = ((revenues.iloc[0] / revenues.iloc[-1]) ** (1 / (len(revenues) - 1)) - 1) * 100
-                else:
-                    revenue_cagr = _number_or_none(info.get('revenueGrowth'), 100)
-                
                 # Net income for profit CAGR
                 net_income = financials.loc['Net Income'] if 'Net Income' in financials.index else None
                 if net_income is not None and len(net_income) >= 2:
@@ -79,10 +101,9 @@ def fetch_fundamental_data(ticker):
                 else:
                     profit_cagr = _number_or_none(info.get('earningsGrowth'), 100)
             else:
-                revenue_cagr = _number_or_none(info.get('revenueGrowth'), 100)
                 profit_cagr = _number_or_none(info.get('earningsGrowth'), 100)
         except Exception:
-            revenue_cagr = _number_or_none(info.get('revenueGrowth'), 100)
+            revenue_cagr = None
             profit_cagr = _number_or_none(info.get('earningsGrowth'), 100)
         
         # Get cash flow data
