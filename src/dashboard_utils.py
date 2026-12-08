@@ -4,6 +4,11 @@
 INTEGRATED_DECISIONS = ("ACCUMULATE", "HOLD", "AVOID")
 
 
+def normalize_trade_signal(value):
+    """Normalize integrated trade signals, defaulting legacy rows to NONE."""
+    return "BUY" if str(value or "").strip().upper() == "BUY" else "NONE"
+
+
 def normalize_integrated_decision(value):
     """Normalize old enum-string and current bare decision labels."""
     label = str(value or "").strip().rsplit(".", 1)[-1].upper()

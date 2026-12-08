@@ -1422,7 +1422,7 @@ class IntegratedAnalysisEngine:
             # ================================================================
             raw_decision = self._make_raw_decision(
                 enhanced_fund_analysis, enhanced_tech_analysis, 
-                market_regime, conf_score
+                market_regime
             )
             
             uncertainty_decision = self.uncertainty_decision.make_uncertainty_aware_decision(
@@ -1480,11 +1480,15 @@ class IntegratedAnalysisEngine:
             # ================================================================
             # STEP 14: FORMAT OUTPUT (Module: TwoLayerOutputFormatter)
             # ================================================================
+            trade_signal = self._trade_signal_for_result(
+                trade_setup, enhanced_fund_analysis, market_regime
+            )
             formatted_output = self.output_formatter.format_report(
                 symbol=ticker,
                 investment_view=investment_view,
                 trade_setup=trade_setup,
-                confidence=confidence_report
+                confidence=confidence_report,
+                trade_signal=trade_signal,
             )
             
             # ================================================================
@@ -1512,12 +1516,15 @@ class IntegratedAnalysisEngine:
             self.logger.info(f"[✓ DONE] {ticker} analysis complete - Signal: {investment_view.decision}")
             
             # Return both formatted text and structured data
-            target_price, stop_loss = self._trade_levels_for_result(trade_setup)
+            target_price, stop_loss = self._trade_levels_for_result(
+                trade_setup, trade_signal
+            )
             return {
                 'formatted_report': formatted_output,
                 'ticker': ticker,
                 'current_price': current_price,
                 'decision': decision_value,
+                'trade_signal': trade_signal,
                 'target_price': target_price,
                 'stop_loss': stop_loss,
                 'trade_setup_status': trade_setup.status if trade_setup else None,
@@ -1655,7 +1662,7 @@ class IntegratedAnalysisEngine:
         except:
             return 50.0
     
-    def _make_raw_decision(self, fund_analysis, tech_analysis, market_regime, confidence):
+    def _make_raw_decision(self, fund_analysis, tech_analysis, market_regime):
         """Make raw decision before uncertainty adjustment"""
         # Invalid or weak fundamentals must not be promoted by technical signals.
         if fund_analysis.validity == 'INVALID':
@@ -1663,23 +1670,37 @@ class IntegratedAnalysisEngine:
         if fund_analysis.validity == 'WEAK':
             return 'HOLD'
 
-        if market_regime and market_regime.regime_type == MarketRegimeType.RISK_OFF:
-            return 'HOLD'
-
-        if tech_analysis.setup_type == TechSetupType.NO_TRADE:
-            return 'HOLD'
-
-        if tech_analysis.confidence != 'BUY':
-            return 'HOLD'
-
-        if fund_analysis.validity == 'VALID' and confidence > 60:
-            return 'BUY'
-        return 'HOLD'
+        return (
+            'BUY'
+            if IntegratedAnalysisEngine._trade_signal_for_result(
+                tech_analysis, fund_analysis, market_regime
+            ) == 'BUY'
+            else 'HOLD'
+        )
 
     @staticmethod
-    def _trade_levels_for_result(trade_setup):
-        """Expose target and stop only for a confirmed BUY trade setup."""
-        if trade_setup is None or trade_setup.status != 'BUY':
+    def _trade_signal_for_result(trade_setup, fund_analysis, market_regime):
+        """Require setup, valid fundamentals, and a known non-risk-off regime."""
+        known_regimes = {
+            MarketRegimeType.TRENDING,
+            MarketRegimeType.RANGING,
+            MarketRegimeType.RISK_OFF,
+        }
+        regime_type = getattr(market_regime, 'regime_type', None)
+        if (
+            trade_setup is not None
+            and getattr(trade_setup, 'status', None) == 'BUY'
+            and getattr(fund_analysis, 'validity', None) == 'VALID'
+            and regime_type in known_regimes
+            and regime_type != MarketRegimeType.RISK_OFF
+        ):
+            return 'BUY'
+        return 'NONE'
+
+    @staticmethod
+    def _trade_levels_for_result(trade_setup, trade_signal='NONE'):
+        """Expose target and stop only for the final BUY trade signal."""
+        if trade_signal != 'BUY' or trade_setup is None or trade_setup.status != 'BUY':
             return 0, 0
         return trade_setup.target_zone_low, trade_setup.invalidation_level
 
@@ -1801,6 +1822,7 @@ def main():
                 'ticker': r['ticker'],
                 'current_price': r['current_price'],
                 'decision': r['decision'],
+                'trade_signal': r.get('trade_signal', 'NONE'),
                 'target_price': r.get('target_price', 0),
                 'stop_loss': r.get('stop_loss', 0),
                 'scores': r.get('scores', {})

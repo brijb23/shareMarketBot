@@ -18,7 +18,11 @@ import numpy as np
 from datetime import datetime, timedelta
 from pathlib import Path
 import yfinance as yf
-from src.dashboard_utils import integrated_signal_summary, normalize_integrated_decision
+from src.dashboard_utils import (
+    integrated_signal_summary,
+    normalize_integrated_decision,
+    normalize_trade_signal,
+)
 from src.market_data_utils import yfinance_dividend_yield_percent
 
 # ============================================================================
@@ -871,6 +875,7 @@ def main():
                             'Ticker': rec.get('ticker', 'N/A'),
                             'Signal': decision if decision in ['ACCUMULATE', 'HOLD', 'AVOID'] else 'AVOID',
                             'Current_Price': rec.get('current_price', 0),
+                            'Trade_Signal': normalize_trade_signal(rec.get('trade_signal')),
                             'Target': rec.get('target_price', 0),
                             'Stop_Loss': rec.get('stop_loss', 0),
                             'Confidence': rec.get('scores', {}).get('confidence', 0),
@@ -975,8 +980,8 @@ def main():
                     accumulate_stocks = [r for r in transformed_recs if r['Signal'] == 'ACCUMULATE']
                     if accumulate_stocks:
                         df = pd.DataFrame(accumulate_stocks)
-                        display_df = df[['Ticker', 'Current_Price', 'Target', 'Stop_Loss', 'Fundamental_Score', 'Technical_Score', 'Confidence']].copy()
-                        display_df.columns = ['Stock', 'Price', 'Target', 'Stop Loss', 'Fund Score', 'Tech Score', 'Confidence']
+                        display_df = df[['Ticker', 'Current_Price', 'Trade_Signal', 'Target', 'Stop_Loss', 'Fundamental_Score', 'Technical_Score', 'Confidence']].copy()
+                        display_df.columns = ['Stock', 'Price', 'Trade Signal', 'Target', 'Stop Loss', 'Fund Score', 'Tech Score', 'Confidence']
                         
                         # Format columns
                         for col in ['Price', 'Target', 'Stop Loss']:
@@ -1002,8 +1007,8 @@ def main():
                     hold_stocks = [r for r in transformed_recs if r['Signal'] == 'HOLD']
                     if hold_stocks:
                         df = pd.DataFrame(hold_stocks)
-                        display_df = df[['Ticker', 'Current_Price', 'Fundamental_Score', 'Technical_Score', 'Confidence']].copy()
-                        display_df.columns = ['Stock', 'Price', 'Fund Score', 'Tech Score', 'Confidence']
+                        display_df = df[['Ticker', 'Current_Price', 'Trade_Signal', 'Fundamental_Score', 'Technical_Score', 'Confidence']].copy()
+                        display_df.columns = ['Stock', 'Price', 'Trade Signal', 'Fund Score', 'Tech Score', 'Confidence']
                         
                         # Format columns
                         if 'Price' in display_df.columns:
@@ -1028,8 +1033,8 @@ def main():
                     avoid_stocks = [r for r in transformed_recs if r['Signal'] == 'AVOID']
                     if avoid_stocks:
                         df = pd.DataFrame(avoid_stocks)
-                        display_df = df[['Ticker', 'Current_Price', 'Fundamental_Score', 'Technical_Score']].copy()
-                        display_df.columns = ['Stock', 'Price', 'Fund Score', 'Tech Score']
+                        display_df = df[['Ticker', 'Current_Price', 'Trade_Signal', 'Fundamental_Score', 'Technical_Score']].copy()
+                        display_df.columns = ['Stock', 'Price', 'Trade Signal', 'Fund Score', 'Tech Score']
                         
                         # Format columns
                         if 'Price' in display_df.columns:

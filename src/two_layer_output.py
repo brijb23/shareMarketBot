@@ -132,8 +132,11 @@ class TwoLayerOutputFormatter:
         investment_view: InvestmentView,
         trade_setup: Optional[TradeSetup],
         confidence: ConfidenceReport,
+        trade_signal: Optional[str] = None,
     ) -> str:
         """Generate formatted analysis report."""
+        if trade_signal is None:
+            trade_signal = "BUY" if trade_setup and trade_setup.status == "BUY" else "NONE"
         
         lines = []
         lines.append("=" * 80)
@@ -147,23 +150,15 @@ class TwoLayerOutputFormatter:
         lines.append("-" * 80)
         lines.append("")
         
-        # LAYER 2: TRADE SETUP (if available)
-        if trade_setup and trade_setup.status != "NO TRADE":
+        # LAYER 2: show trade setup only when all final trade gates pass.
+        if trade_signal == "BUY" and trade_setup and trade_setup.status == "BUY":
+            lines.append("TRADE SIGNAL: BUY")
             lines.extend(TwoLayerOutputFormatter._format_trade_setup(trade_setup))
             lines.append("")
             lines.append("-" * 80)
             lines.append("")
         else:
-            lines.append("TRADE SETUP: NO CONFIRMED ENTRY")
-            lines.append("")
-            lines.append("Reasons:")
-            if trade_setup:
-                if trade_setup.warning:
-                    lines.append(f"  • {trade_setup.warning}")
-                if trade_setup.rr_ratio and trade_setup.rr_ratio < 2.0:
-                    lines.append(f"  • Insufficient risk-reward ({trade_setup.rr_ratio:.1f}:1 < 2.0:1)")
-            else:
-                lines.append("  • Technical confirmation not met")
+            lines.append("TRADE SIGNAL: NONE")
             lines.append("")
             lines.append("-" * 80)
             lines.append("")

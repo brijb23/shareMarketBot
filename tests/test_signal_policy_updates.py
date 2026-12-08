@@ -56,19 +56,22 @@ def test_f8_raw_decision_buys_only_for_buy_trade_setup_status():
     regime = SimpleNamespace(regime_type=MarketRegimeType.TRENDING)
 
     wait_setup = SimpleNamespace(
-        setup_type=TechnicalSetupType.BREAKOUT_RETEST, confidence="WAIT"
+        setup_type=TechnicalSetupType.BREAKOUT_RETEST, confidence="WAIT", status="WAIT"
     )
     buy_setup = SimpleNamespace(
-        setup_type=TechnicalSetupType.BREAKOUT_RETEST, confidence="BUY"
+        setup_type=TechnicalSetupType.BREAKOUT_RETEST, confidence="BUY", status="BUY"
     )
     no_setup = SimpleNamespace(
-        setup_type=TechnicalSetupType.NO_TRADE, confidence="BUY"
+        setup_type=TechnicalSetupType.NO_TRADE, confidence="BUY", status="WAIT"
     )
 
-    assert engine._make_raw_decision(fundamentals, wait_setup, regime, 95) == "HOLD"
-    assert engine._make_raw_decision(fundamentals, buy_setup, regime, 61) == "BUY"
-    assert engine._make_raw_decision(fundamentals, buy_setup, regime, 60) == "HOLD"
-    assert engine._make_raw_decision(fundamentals, no_setup, regime, 95) == "HOLD"
+    assert engine._make_raw_decision(fundamentals, wait_setup, regime) == "HOLD"
+    assert engine._make_raw_decision(fundamentals, buy_setup, regime) == "BUY"
+    assert engine._make_raw_decision(fundamentals, no_setup, regime) == "HOLD"
+    assert engine._make_raw_decision(
+        fundamentals, buy_setup, SimpleNamespace(regime_type=MarketRegimeType.RISK_OFF)
+    ) == "HOLD"
+    assert engine._make_raw_decision(fundamentals, buy_setup, None) == "HOLD"
 
 
 def test_f8_trade_levels_are_zero_unless_setup_status_is_buy():
@@ -79,6 +82,61 @@ def test_f8_trade_levels_are_zero_unless_setup_status_is_buy():
         status="WAIT", target_zone_low=120.0, invalidation_level=90.0
     )
 
-    assert IntegratedAnalysisEngine._trade_levels_for_result(None) == (0, 0)
-    assert IntegratedAnalysisEngine._trade_levels_for_result(wait_setup) == (0, 0)
-    assert IntegratedAnalysisEngine._trade_levels_for_result(buy_setup) == (120.0, 90.0)
+    assert IntegratedAnalysisEngine._trade_levels_for_result(None, "BUY") == (0, 0)
+    assert IntegratedAnalysisEngine._trade_levels_for_result(wait_setup, "BUY") == (0, 0)
+    assert IntegratedAnalysisEngine._trade_levels_for_result(buy_setup, "NONE") == (0, 0)
+    assert IntegratedAnalysisEngine._trade_levels_for_result(buy_setup, "BUY") == (120.0, 90.0)
+
+
+def test_f10_trade_signal_requires_buy_setup_valid_fundamentals_and_known_safe_regime():
+    buy_setup = SimpleNamespace(status="BUY")
+    valid = SimpleNamespace(validity="VALID")
+    trending = SimpleNamespace(regime_type=MarketRegimeType.TRENDING)
+
+    assert IntegratedAnalysisEngine._trade_signal_for_result(buy_setup, valid, trending) == "BUY"
+    assert IntegratedAnalysisEngine._trade_signal_for_result(
+        SimpleNamespace(status="WAIT"), valid, trending
+    ) == "NONE"
+    assert IntegratedAnalysisEngine._trade_signal_for_result(
+        buy_setup, SimpleNamespace(validity="INVALID"), trending
+    ) == "NONE"
+    assert IntegratedAnalysisEngine._trade_signal_for_result(
+        buy_setup, valid, SimpleNamespace(regime_type=MarketRegimeType.RISK_OFF)
+    ) == "NONE"
+    assert IntegratedAnalysisEngine._trade_signal_for_result(buy_setup, valid, None) == "NONE"
+
+
+def test_f10_report_hides_trade_setup_when_trade_signal_is_none():
+    from src.two_layer_output import (
+        ConfidenceReport,
+        InvestmentView,
+        TwoLayerOutputFormatter,
+        TradeSetup,
+    )
+
+    view = InvestmentView(
+        symbol="SYNTH.NS", decision=InvestmentDecision.HOLD,
+        thesis_summary="Synthetic", fundamental_strengths=[], fundamental_risks=[],
+        invalidation_condition="Synthetic", fund_score=70, sector="synthetic",
+        analysis_date="2026-01-01",
+    )
+    report = ConfidenceReport(
+        total_score=50, grade="C", rr_component=0, structure_component=0,
+        thesis_component=0, drawdown_component=0,
+        win_scenario=(None, "Target"), base_scenario=(None, "Partial"),
+        worst_scenario=(None, "Stop"), setup_type="breakout",
+        uncertainty_statement="Synthetic",
+    )
+    setup = TradeSetup(
+        status="BUY", buy_zone_low=100, buy_zone_high=101, buy_zone_basis="synthetic",
+        invalidation_level=95, invalidation_reason="synthetic", target_zone_low=110,
+        target_zone_high=115, target_basis="synthetic", rr_ratio=2,
+        volume_confirmation=True, breakout_confirmed=True, warning=None,
+    )
+
+    text = TwoLayerOutputFormatter.format_report(
+        "SYNTH.NS", view, setup, report, trade_signal="NONE"
+    )
+
+    assert "TRADE SETUP (Tactical Entry)" not in text
+    assert "TRADE SIGNAL: NONE" in text
