@@ -7,6 +7,7 @@ import pandas as pd
 import populate_fundamentals
 import nifty50_weekly_integrated_analysis as integrated_module
 from nifty50_weekly_integrated_analysis import IntegratedDataFetcher
+from nifty50_weekly_integrated_analysis import map_sector_to_stock_category
 from src.enhanced_fundamental_analyzer import EnhancedFundamentalAnalyzer, StockCategory
 
 
@@ -149,3 +150,11 @@ def test_d4_missing_required_metrics_make_fundamentals_invalid():
 
     assert analysis.validity == "INVALID"
     assert analysis.overall_score >= 55
+
+
+def test_d5_sector_mapping_uses_exact_labels_and_neutral_default():
+    assert map_sector_to_stock_category("IT") == StockCategory.TECH_IT
+    assert map_sector_to_stock_category("Information Technology") == StockCategory.TECH_IT
+    assert map_sector_to_stock_category("Hospitality") == StockCategory.INDUSTRIALS
+    assert map_sector_to_stock_category("IT Services") == StockCategory.INDUSTRIALS
+    assert map_sector_to_stock_category(None) == StockCategory.INDUSTRIALS

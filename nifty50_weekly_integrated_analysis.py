@@ -104,6 +104,42 @@ def _numeric_or_nan(value, scale=1.0):
         return np.nan
     return number if np.isfinite(number) else np.nan
 
+
+_SECTOR_CATEGORY_MAP = {
+    "it": StockCategory.TECH_IT if MODULES_LOADED else None,
+    "information technology": StockCategory.TECH_IT if MODULES_LOADED else None,
+    "technology": StockCategory.TECH_IT if MODULES_LOADED else None,
+    "technology services": StockCategory.TECH_IT if MODULES_LOADED else None,
+    "tech": StockCategory.TECH_IT if MODULES_LOADED else None,
+    "psu": StockCategory.PSU_GOVERNMENT if MODULES_LOADED else None,
+    "government": StockCategory.PSU_GOVERNMENT if MODULES_LOADED else None,
+    "financial services": StockCategory.FINANCIALS if MODULES_LOADED else None,
+    "financials": StockCategory.FINANCIALS if MODULES_LOADED else None,
+    "banking": StockCategory.FINANCIALS if MODULES_LOADED else None,
+    "banks": StockCategory.FINANCIALS if MODULES_LOADED else None,
+    "fmcg": StockCategory.FMCG_CONSUMER if MODULES_LOADED else None,
+    "consumer defensive": StockCategory.FMCG_CONSUMER if MODULES_LOADED else None,
+    "consumer staples": StockCategory.FMCG_CONSUMER if MODULES_LOADED else None,
+    "energy": StockCategory.ENERGY if MODULES_LOADED else None,
+    "oil & gas": StockCategory.ENERGY if MODULES_LOADED else None,
+    "industrials": StockCategory.INDUSTRIALS if MODULES_LOADED else None,
+    "industrial": StockCategory.INDUSTRIALS if MODULES_LOADED else None,
+    "pharmaceuticals": StockCategory.PHARMA if MODULES_LOADED else None,
+    "healthcare": StockCategory.PHARMA if MODULES_LOADED else None,
+    "automobile": StockCategory.AUTOS if MODULES_LOADED else None,
+    "automotive": StockCategory.AUTOS if MODULES_LOADED else None,
+}
+
+
+def map_sector_to_stock_category(sector):
+    """Map known exact sector labels; unknown labels use a neutral category."""
+    if MODULES_LOADED:
+        return _SECTOR_CATEGORY_MAP.get(
+            str(sector).strip().casefold() if sector is not None else "",
+            StockCategory.INDUSTRIALS,
+        )
+    return None
+
 # Import centralized stock universe
 from universes.stock_universe import get_stock_universe
 
@@ -901,7 +937,7 @@ class IntegratedDataFetcher:
                 
                 # Determine sector from ticker
                 base_symbol = ticker.split('.')[0]  # Remove .NS suffix
-                sector = SECTOR_MAP.get(base_symbol, 'Industrials')  # Default to Industrials
+                sector = SECTOR_MAP.get(base_symbol, 'Unknown')
                 
                 # Extract fundamental metrics from CSV
                 fundamentals = {
@@ -1167,24 +1203,8 @@ class IntegratedAnalysisEngine:
             # STEP 3: ENHANCED FUNDAMENTAL ANALYSIS (Module: EnhancedFundamentalAnalyzer)
             # ================================================================
             # Determine stock category using sector data from fundamentals
-            sector = fundamental_data.get('sector', ticker.split('.')[0]).upper()
-            
-            # Map sector to StockCategory
-            if stock_type == 'psu_government' or 'POWER' in sector or 'COAL' in sector or 'NTPC' in sector:
-                stock_cat = StockCategory.PSU_GOVERNMENT
-            elif 'TECH' in sector or 'IT' in sector or ticker in ['TCS.NS', 'INFY.NS', 'WIPRO.NS', 'HCLTECH.NS', 'TECHM.NS']:
-                stock_cat = StockCategory.TECH_IT
-            elif 'FMCG' in sector or 'CONSUMER' in sector or ticker in ['HINDUNILVR.NS', 'NESTLEIND.NS', 'BRITANNIA.NS']:
-                stock_cat = StockCategory.FMCG_CONSUMER
-            elif 'BANK' in sector or 'FINANC' in sector or ticker in ['HDFCBANK.NS', 'ICICIBANK.NS', 'SBIN.NS', 'AXISBANK.NS']:
-                stock_cat = StockCategory.FINANCIALS
-            elif 'ENERGY' in sector or 'OIL' in sector or ticker in ['RELIANCE.NS', 'ONGC.NS', 'BPCL.NS']:
-                stock_cat = StockCategory.ENERGY
-            elif stock_type == 'recovery_turnaround':
-                stock_cat = StockCategory.INDUSTRIALS
-            else:
-                # Default based on common patterns
-                stock_cat = StockCategory.TECH_IT
+            sector = fundamental_data.get('sector', 'Unknown')
+            stock_cat = map_sector_to_stock_category(sector)
             
             enhanced_fund_analysis = self.enhanced_fund_analyzer.analyze(
                 symbol=ticker,
