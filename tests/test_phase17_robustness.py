@@ -20,6 +20,7 @@ Success Criteria:
 """
 
 import sys
+import pytest
 from pathlib import Path
 from dataclasses import dataclass
 from enum import Enum
@@ -28,7 +29,7 @@ from typing import Optional, Tuple
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from market_regime_filter import MarketRegimeFilter, RegimeType, MarketRegime
+from market_regime_filter import MarketRegimeFilter, MarketRegimeType, MarketRegime
 from confidence_quantifier import ConfidenceQuantifier
 from drawdown_modeler import DrawdownModeler, DrawdownAnalysis, FragilityLevel
 from event_risk_analyzer import EventRiskAnalyzer, EventType, RiskLevel, EventRecommendation
@@ -67,7 +68,7 @@ def test_confidence_ceiling():
     print(f"Note:                    {note}")
     
     assert calibrated == 90.0, f"Expected ceiling of 90, got {calibrated}"
-    assert reduction == 3.6, f"Expected reduction of 3.6, got {reduction}"
+    assert reduction == pytest.approx(3.6), f"Expected reduction of 3.6, got {reduction}"
     print("\n✓ PASS: Confidence capped at 90, inflation prevented")
     return True
 
@@ -90,18 +91,19 @@ def test_confidence_floor():
     final_before_calibration = base_score * risk_off_multiplier  # 7.5
     
     has_setup = True
-    calibrated, note, adjustment = conf_qty.apply_confidence_calibration(
+    calibrated, note, ceiling_reduction = conf_qty.apply_confidence_calibration(
         final_before_calibration, has_setup
     )
     
     print(f"Base Score:              {base_score:.1f}")
     print(f"After 0.5x RISK_OFF Mult: {final_before_calibration:.1f}")
     print(f"Calibrated Score:        {calibrated:.1f}")
-    print(f"Floor Adjustment:        +{adjustment:.1f} points")
+    print(f"Floor Adjustment:        +{calibrated - final_before_calibration:.1f} points")
     print(f"Note:                    {note}")
     
     assert calibrated == 10.0, f"Expected floor of 10, got {calibrated}"
-    assert adjustment == 2.5, f"Expected adjustment of +2.5, got {adjustment}"
+    assert ceiling_reduction == 0.0
+    assert calibrated - final_before_calibration == pytest.approx(2.5)
     print("\n✓ PASS: Weak setups floored at 10, never below")
     return True
 
@@ -168,13 +170,17 @@ def test_volatility_normalized_mae():
     setup_type = "Trend Continuation"
     analysis = DrawdownAnalysis(
         setup_type=setup_type,
+        sector="tech",
+        entry_price=1500.0,
+        proposed_stop=1437.0,
         mae_typical=baseline_mae,
         mae_worst_case=4.5,
+        mae_mean=baseline_mae,
         stop_below_entry_pct=4.2,
-        mae_p50_threshold=baseline_mae,
-        mae_p75_threshold=3.2,
-        mae_p95_threshold=4.5,
         fragility_level=FragilityLevel.NORMAL,
+        is_fragile=False,
+        minimum_recommended_stop=4.2,
+        gap_to_mae=0.0,
         recommendation="Stop at 4.2% below entry",
         volatility_normalized=False,
         atr_ratio=1.0,
@@ -349,7 +355,7 @@ def test_output_formatter_display():
     assert "Confidence Calculation Pipeline:" in output
     assert "Base Score" in output
     assert "Market Regime Adjustment" in output
-    assert "Final Confidence" in output
+    assert "FINAL CONFIDENCE" in output
     assert "Ceiling Applied" in output
     
     print("✓ PASS: Output formatter displays complete confidence pipeline")
