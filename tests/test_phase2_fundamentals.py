@@ -90,3 +90,62 @@ def test_d3_yfinance_dividend_yield_is_already_percent(monkeypatch):
     result = populate_fundamentals.fetch_fundamental_data("SYNTH.NS")
 
     assert result["dividend_yield"] == 2.14
+
+
+def test_d4_missing_csv_metrics_stay_missing_and_coverage_is_reported(monkeypatch, tmp_path):
+    pd.DataFrame([{"symbol": "SYNTH.NS", "date": "2026-01-01"}]).to_csv(
+        tmp_path / "SYNTH.NS.csv", index=False
+    )
+    monkeypatch.setattr(integrated_module.Config, "FUNDAMENTAL_DATA_DIR", tmp_path)
+    loaded = IntegratedDataFetcher(logging.getLogger("synthetic-d4")).load_fundamental_data(
+        "SYNTH.NS"
+    )
+
+    assert pd.isna(loaded["roe"])
+    assert pd.isna(loaded["pe_ratio"])
+    assert pd.isna(loaded["revenue_cagr_5yr"])
+    assert loaded["data_coverage"]["available"] == 0
+    assert loaded["data_coverage"]["total"] > 0
+    assert "roe" in loaded["data_coverage"]["missing"]
+
+
+def test_d4_missing_optional_score_metrics_are_excluded_and_reweighted():
+    analysis = EnhancedFundamentalAnalyzer.analyze(
+        symbol="SYNTH.NS",
+        category=StockCategory.INDUSTRIALS,
+        pe_ratio=float("nan"),
+        peg_ratio=float("nan"),
+        roe=20,
+        roce=float("nan"),
+        debt_equity=0.2,
+        current_ratio=float("nan"),
+        profit_margin=float("nan"),
+        revenue_growth=20,
+        fcf=float("nan"),
+    )
+
+    assert analysis.overall_score == 100
+    assert analysis.validity == "VALID"
+    assert all(
+        component.weight == 0 or component.assessment != "Missing"
+        for component in analysis.components
+    )
+
+
+def test_d4_missing_required_metrics_make_fundamentals_invalid():
+    analysis = EnhancedFundamentalAnalyzer.analyze(
+        symbol="SYNTH.NS",
+        category=StockCategory.INDUSTRIALS,
+        pe_ratio=20,
+        peg_ratio=1,
+        roe=float("nan"),
+        roce=18,
+        debt_equity=None,
+        current_ratio=2,
+        profit_margin=15,
+        revenue_growth=12,
+        fcf=100,
+    )
+
+    assert analysis.validity == "INVALID"
+    assert analysis.overall_score >= 55

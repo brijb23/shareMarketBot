@@ -173,6 +173,7 @@ class EnhancedFundamentalAnalyzer:
         missing_debt = EnhancedFundamentalAnalyzer._is_missing_metric(debt_equity)
         missing_roce = EnhancedFundamentalAnalyzer._is_missing_metric(roce)
         missing_growth = EnhancedFundamentalAnalyzer._is_missing_metric(revenue_growth)
+        missing_margin = EnhancedFundamentalAnalyzer._is_missing_metric(profit_margin)
         missing_required = (
             missing_roe
             or missing_growth
@@ -184,11 +185,12 @@ class EnhancedFundamentalAnalyzer:
         score_debt = 0.0 if missing_debt else debt_equity
         score_roce = 0.0 if missing_roce else roce
         score_growth = 0.0 if missing_growth else revenue_growth
+        score_margin = 0.0 if missing_margin else profit_margin
 
         # Step 1: Evaluate each component
         components = EnhancedFundamentalAnalyzer._evaluate_components(
             symbol, category, pe_ratio, peg_ratio, score_roe, score_roce,
-            score_debt, current_ratio, profit_margin, score_growth,
+            score_debt, current_ratio, score_margin, score_growth,
             fcf, npa_ratio, dividend_yield
         )
         for component, missing in (
@@ -196,9 +198,11 @@ class EnhancedFundamentalAnalyzer:
             (components[1], missing_roce),
             (components[2], missing_debt),
             (components[3], missing_growth),
+            (components[4], missing_margin),
         ):
             if missing:
                 component.value = None
+                component.weight = 0.0
                 component.score = 0.0
                 component.assessment = "Missing"
         if category == StockCategory.FINANCIALS:
@@ -228,11 +232,11 @@ class EnhancedFundamentalAnalyzer:
         
         # Step 5: Quality assessment
         quality = EnhancedFundamentalAnalyzer._assess_quality(
-            profit_margin, fcf, components, score_roe, score_roce
+            profit_margin, fcf, components, roe, roce
         )
         balance = (
             "Unknown"
-            if missing_debt
+            if missing_debt or EnhancedFundamentalAnalyzer._is_missing_metric(current_ratio)
             else EnhancedFundamentalAnalyzer._assess_balance_sheet(
                 debt_equity, current_ratio, npa_ratio
             )
@@ -534,6 +538,8 @@ class EnhancedFundamentalAnalyzer:
     def _assess_quality(margin: float, fcf: float, components: List[FundamentalComponent],
                        roe: float, roce: float) -> str:
         """Assess quality of earnings."""
+        if any(EnhancedFundamentalAnalyzer._is_missing_metric(value) for value in (margin, fcf, roe, roce)):
+            return "Unknown"
         if margin > 15 and fcf > 0 and roe > roce - 2:
             return "High"
         elif margin > 12 and fcf >= 0:
@@ -554,6 +560,8 @@ class EnhancedFundamentalAnalyzer:
     @staticmethod
     def _assess_moat(roe: float, growth: float, category: StockCategory) -> str:
         """Assess business moat (competitive advantage)."""
+        if any(EnhancedFundamentalAnalyzer._is_missing_metric(value) for value in (roe, growth)):
+            return "Unknown"
         if roe > 18 and growth > 12:
             return "Wide"
         elif roe > 15:

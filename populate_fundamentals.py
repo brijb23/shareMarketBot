@@ -40,6 +40,14 @@ def calculate_roce(financials, balance_sheet):
     return round(ebit / capital_employed * 100, 1)
 
 
+def _number_or_none(value, scale=1.0):
+    try:
+        number = float(value) * scale
+    except (TypeError, ValueError):
+        return None
+    return number if math.isfinite(number) else None
+
+
 def fetch_fundamental_data(ticker):
     """Fetch fundamental data from yfinance for a given ticker"""
     try:
@@ -62,27 +70,27 @@ def fetch_fundamental_data(ticker):
                 if revenues is not None and len(revenues) >= 2:
                     revenue_cagr = ((revenues.iloc[0] / revenues.iloc[-1]) ** (1 / (len(revenues) - 1)) - 1) * 100
                 else:
-                    revenue_cagr = info.get('revenueGrowth', 0.10) * 100 if info.get('revenueGrowth') else 10.0
+                    revenue_cagr = _number_or_none(info.get('revenueGrowth'), 100)
                 
                 # Net income for profit CAGR
                 net_income = financials.loc['Net Income'] if 'Net Income' in financials.index else None
                 if net_income is not None and len(net_income) >= 2:
                     profit_cagr = ((net_income.iloc[0] / net_income.iloc[-1]) ** (1 / (len(net_income) - 1)) - 1) * 100
                 else:
-                    profit_cagr = info.get('earningsGrowth', 0.10) * 100 if info.get('earningsGrowth') else 10.0
+                    profit_cagr = _number_or_none(info.get('earningsGrowth'), 100)
             else:
-                revenue_cagr = info.get('revenueGrowth', 0.10) * 100 if info.get('revenueGrowth') else 10.0
-                profit_cagr = info.get('earningsGrowth', 0.10) * 100 if info.get('earningsGrowth') else 10.0
-        except Exception as e:
-            revenue_cagr = info.get('revenueGrowth', 0.10) * 100 if info.get('revenueGrowth') else 10.0
-            profit_cagr = info.get('earningsGrowth', 0.10) * 100 if info.get('earningsGrowth') else 10.0
+                revenue_cagr = _number_or_none(info.get('revenueGrowth'), 100)
+                profit_cagr = _number_or_none(info.get('earningsGrowth'), 100)
+        except Exception:
+            revenue_cagr = _number_or_none(info.get('revenueGrowth'), 100)
+            profit_cagr = _number_or_none(info.get('earningsGrowth'), 100)
         
         # Get cash flow data
         try:
             cashflow = stock.cashflow
-            operating_cash_flow = cashflow.loc['Operating Cash Flow'].iloc[0] if not cashflow.empty and 'Operating Cash Flow' in cashflow.index else 1000000000
+            operating_cash_flow = cashflow.loc['Operating Cash Flow'].iloc[0] if not cashflow.empty and 'Operating Cash Flow' in cashflow.index else None
         except:
-            operating_cash_flow = 1000000000
+            operating_cash_flow = None
         
         # Extract fundamental metrics
         profit_margin = info.get('profitMargins')
@@ -94,20 +102,21 @@ def fetch_fundamental_data(ticker):
                 if profit_margin is not None
                 else None
             ),
-            'revenue_cagr': round(revenue_cagr, 1),
-            'profit_cagr': round(profit_cagr, 1),
+            'revenue_cagr': round(revenue_cagr, 1) if revenue_cagr is not None else None,
+            'profit_cagr': round(profit_cagr, 1) if profit_cagr is not None else None,
             'roce': calculate_roce(financials, balance_sheet),
-            'roe': round(info.get('returnOnEquity', 0.15) * 100, 1) if info.get('returnOnEquity') else 15.0,
-            'debt_to_equity': round(info.get('debtToEquity', 50) / 100, 1) if info.get('debtToEquity') else 0.5,
+            'roe': _number_or_none(info.get('returnOnEquity'), 100),
+            'debt_to_equity': _number_or_none(info.get('debtToEquity'), 0.01),
             'dividend_yield': yfinance_dividend_yield_percent(info.get('dividendYield')),
-            'pe_ratio': round(info.get('trailingPE', 20), 6) if info.get('trailingPE') else 20.0,
-            'pb_ratio': round(info.get('priceToBook', 1.5), 6) if info.get('priceToBook') else 1.5,
-            'peg_ratio': round(info.get('pegRatio', 1.5), 10) if info.get('pegRatio') else 1.5,
-            'operating_cash_flow': int(operating_cash_flow),
-            'interest_coverage': round(info.get('interestCoverage', 5.0), 1) if info.get('interestCoverage') else 5.0,
-            'margin_trend': 'Improving',  # Default, would need historical data to determine
-            'net_profit': int(info.get('netIncomeToCommon', 5000000000)) if info.get('netIncomeToCommon') else 5000000000,
-            'historical_pe_median': round(info.get('trailingPE', 20), 10) if info.get('trailingPE') else 20.0,
+            'pe_ratio': _number_or_none(info.get('trailingPE')),
+            'pb_ratio': _number_or_none(info.get('priceToBook')),
+            'peg_ratio': _number_or_none(info.get('pegRatio')),
+            'operating_cash_flow': _number_or_none(operating_cash_flow),
+            'free_cash_flow': _number_or_none(info.get('freeCashflow')),
+            'interest_coverage': _number_or_none(info.get('interestCoverage')),
+            'margin_trend': None,
+            'net_profit': _number_or_none(info.get('netIncomeToCommon')),
+            'historical_pe_median': None,
         }
         
         return data

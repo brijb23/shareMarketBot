@@ -90,6 +90,20 @@ except ImportError as e:
 # CONFIG
 # ============================================================================
 
+FUNDAMENTAL_COVERAGE_FIELDS = (
+    'roe', 'roce', 'debt_to_equity', 'revenue_cagr_5yr', 'profit_cagr_5yr',
+    'eps_cagr_5yr', 'net_profit_margin', 'pe_ratio', 'pb_ratio', 'peg_ratio',
+    'dividend_yield', 'current_ratio', 'debt_service_coverage', 'free_cash_flow',
+)
+
+
+def _numeric_or_nan(value, scale=1.0):
+    try:
+        number = float(value) * scale
+    except (TypeError, ValueError):
+        return np.nan
+    return number if np.isfinite(number) else np.nan
+
 # Import centralized stock universe
 from universes.stock_universe import get_stock_universe
 
@@ -681,6 +695,21 @@ class IntegratedDataFetcher:
         self.logger = logger
         self.price_cache = {}  # In-memory cache for price data
         self.fundamental_cache = {}  # In-memory cache for fundamental data
+
+    @staticmethod
+    def _data_coverage(fundamentals):
+        missing = [
+            field for field in FUNDAMENTAL_COVERAGE_FIELDS
+            if not np.isfinite(_numeric_or_nan(fundamentals.get(field)))
+        ]
+        total = len(FUNDAMENTAL_COVERAGE_FIELDS)
+        available = total - len(missing)
+        return {
+            'available': available,
+            'total': total,
+            'percent': round(available * 100 / total, 1),
+            'missing': missing,
+        }
     
     def fetch_price_data(self, ticker, days=None):
         """Fetch OHLCV data from yfinance (or return from cache)"""
@@ -876,21 +905,24 @@ class IntegratedDataFetcher:
                 
                 # Extract fundamental metrics from CSV
                 fundamentals = {
-                    'pe_ratio': float(latest.get('pe_ratio', 20.0)),
-                    'pb_ratio': float(latest.get('pb_ratio', 1.5)),
-                    'roe': float(latest.get('roe', 15.0)),
-                    'roce': float(latest.get('roce', 15.0)),
-                    'debt_to_equity': float(latest.get('debt_to_equity', 0.5)),
-                    'current_ratio': 1.5,  # Not in CSV, use default
-                    'revenue_cagr_5yr': float(latest.get('revenue_cagr', 10.0)),
-                    'eps_cagr_5yr': float(latest.get('revenue_cagr', 10.0)),  # Use revenue as proxy
-                    'profit_cagr_5yr': float(latest.get('profit_cagr', 10.0)),
-                    'net_profit_margin': float(latest.get('net_profit_margin', float('nan'))),
-                    'dividend_yield': float(latest.get('dividend_yield', 2.0)),
-                    'pe_percentile': 50.0,  # Not in CSV, use default
-                    'debt_service_coverage': 2.0,  # Not in CSV, use default
+                    'pe_ratio': _numeric_or_nan(latest.get('pe_ratio')),
+                    'pb_ratio': _numeric_or_nan(latest.get('pb_ratio')),
+                    'peg_ratio': _numeric_or_nan(latest.get('peg_ratio')),
+                    'roe': _numeric_or_nan(latest.get('roe')),
+                    'roce': _numeric_or_nan(latest.get('roce')),
+                    'debt_to_equity': _numeric_or_nan(latest.get('debt_to_equity')),
+                    'current_ratio': _numeric_or_nan(latest.get('current_ratio')),
+                    'revenue_cagr_5yr': _numeric_or_nan(latest.get('revenue_cagr')),
+                    'eps_cagr_5yr': _numeric_or_nan(latest.get('eps_cagr')),
+                    'profit_cagr_5yr': _numeric_or_nan(latest.get('profit_cagr')),
+                    'net_profit_margin': _numeric_or_nan(latest.get('net_profit_margin')),
+                    'dividend_yield': _numeric_or_nan(latest.get('dividend_yield')),
+                    'pe_percentile': _numeric_or_nan(latest.get('pe_percentile')),
+                    'debt_service_coverage': _numeric_or_nan(latest.get('interest_coverage')),
+                    'free_cash_flow': _numeric_or_nan(latest.get('free_cash_flow')),
                     'sector': sector,
                 }
+                fundamentals['data_coverage'] = self._data_coverage(fundamentals)
                 
                 self.logger.debug(f"{ticker}: Loaded fundamentals from CSV (ROE={fundamentals['roe']:.1f}%, ROCE={fundamentals['roce']:.1f}%, Sector={sector})")
                 return fundamentals
@@ -899,25 +931,29 @@ class IntegratedDataFetcher:
             self.logger.warning(f"{ticker}: CSV file not found, fetching from yfinance")
             stock = yf.Ticker(ticker)
             info = stock.info
+            from populate_fundamentals import calculate_roce
             
             fundamentals = {
-                'pe_ratio': info.get('trailingPE', 20),
-                'pb_ratio': info.get('priceToBook', 1.5),
-                'roe': info.get('returnOnEquity', 0.15) * 100 if info.get('returnOnEquity') else 15.0,
-                'roce': info.get('returnOnCapital', 0.15) * 100 if info.get('returnOnCapital') else 15.0,
-                'debt_to_equity': info.get('debtToEquity', 0.5) / 100 if info.get('debtToEquity') else 0.5,
-                'current_ratio': info.get('currentRatio', 1.5),
-                'revenue_cagr_5yr': 10.0,  # Default
-                'eps_cagr_5yr': 10.0,  # Default
-                'profit_cagr_5yr': 10.0,  # Default
-                'net_profit_margin': info.get('profitMargins', 0.10) * 100 if info.get('profitMargins') else 10.0,
+                'pe_ratio': _numeric_or_nan(info.get('trailingPE')),
+                'pb_ratio': _numeric_or_nan(info.get('priceToBook')),
+                'peg_ratio': _numeric_or_nan(info.get('pegRatio')),
+                'roe': _numeric_or_nan(info.get('returnOnEquity'), 100),
+                'roce': calculate_roce(stock.financials, stock.balance_sheet),
+                'debt_to_equity': _numeric_or_nan(info.get('debtToEquity'), 0.01),
+                'current_ratio': _numeric_or_nan(info.get('currentRatio')),
+                'revenue_cagr_5yr': _numeric_or_nan(info.get('revenueGrowth'), 100),
+                'eps_cagr_5yr': _numeric_or_nan(info.get('earningsGrowth'), 100),
+                'profit_cagr_5yr': _numeric_or_nan(info.get('earningsGrowth'), 100),
+                'net_profit_margin': _numeric_or_nan(info.get('profitMargins'), 100),
                 'dividend_yield': yfinance_dividend_yield_percent(
                     info.get('dividendYield')
                 ),
-                'pe_percentile': 50.0,  # Default
-                'debt_service_coverage': 2.0,  # Default
+                'pe_percentile': _numeric_or_nan(info.get('pe_percentile')),
+                'debt_service_coverage': _numeric_or_nan(info.get('interestCoverage')),
+                'free_cash_flow': _numeric_or_nan(info.get('freeCashflow')),
                 'sector': info.get('sector', 'Unknown'),
             }
+            fundamentals['data_coverage'] = self._data_coverage(fundamentals)
             
             self.logger.debug(f"{ticker}: Fetched fundamentals from yfinance (fallback)")
             return fundamentals
@@ -1032,19 +1068,19 @@ class IntegratedAnalysisEngine:
             
             # Build FundamentalMetrics object (Module: data_models)
             fund_metrics = FundamentalMetrics(
-                net_profit_margin=fundamental_data.get('net_profit_margin', 10.0),
-                roe=fundamental_data.get('roe', 15.0),
-                roce=fundamental_data.get('roce', 15.0),
-                revenue_cagr_5yr=fundamental_data.get('revenue_cagr_5yr', 10.0),
-                eps_cagr_5yr=fundamental_data.get('eps_cagr_5yr', 10.0),
-                profit_cagr_5yr=fundamental_data.get('profit_cagr_5yr', 10.0),
-                debt_to_equity=fundamental_data.get('debt_to_equity', 0.5),
-                current_ratio=fundamental_data.get('current_ratio', 1.5),
-                debt_service_coverage=fundamental_data.get('debt_service_coverage', 2.0),
-                pe_ratio=fundamental_data.get('pe_ratio', 20.0),
-                pb_ratio=fundamental_data.get('pb_ratio', 1.5),
-                dividend_yield=fundamental_data.get('dividend_yield', 2.0),
-                pe_percentile=fundamental_data.get('pe_percentile', 50.0),
+                net_profit_margin=_numeric_or_nan(fundamental_data.get('net_profit_margin')),
+                roe=_numeric_or_nan(fundamental_data.get('roe')),
+                roce=_numeric_or_nan(fundamental_data.get('roce')),
+                revenue_cagr_5yr=_numeric_or_nan(fundamental_data.get('revenue_cagr_5yr')),
+                eps_cagr_5yr=_numeric_or_nan(fundamental_data.get('eps_cagr_5yr')),
+                profit_cagr_5yr=_numeric_or_nan(fundamental_data.get('profit_cagr_5yr')),
+                debt_to_equity=_numeric_or_nan(fundamental_data.get('debt_to_equity')),
+                current_ratio=_numeric_or_nan(fundamental_data.get('current_ratio')),
+                debt_service_coverage=_numeric_or_nan(fundamental_data.get('debt_service_coverage')),
+                pe_ratio=_numeric_or_nan(fundamental_data.get('pe_ratio')),
+                pb_ratio=_numeric_or_nan(fundamental_data.get('pb_ratio')),
+                dividend_yield=_numeric_or_nan(fundamental_data.get('dividend_yield')),
+                pe_percentile=_numeric_or_nan(fundamental_data.get('pe_percentile')),
             )
             
             # Build TechnicalMetrics object (Module: data_models)
@@ -1154,15 +1190,15 @@ class IntegratedAnalysisEngine:
                 symbol=ticker,
                 category=stock_cat,
                 pe_ratio=fund_metrics.pe_ratio,
-                peg_ratio=2.0,  # Estimated
+                peg_ratio=_numeric_or_nan(fundamental_data.get('peg_ratio')),
                 roe=fund_metrics.roe,
                 roce=fund_metrics.roce,
                 debt_equity=fund_metrics.debt_to_equity,
                 current_ratio=fund_metrics.current_ratio,
                 profit_margin=fund_metrics.net_profit_margin,
                 revenue_growth=fund_metrics.revenue_cagr_5yr,
-                fcf=100000.0,  # Placeholder
-                npa_ratio=0.0,
+                fcf=_numeric_or_nan(fundamental_data.get('free_cash_flow')),
+                npa_ratio=_numeric_or_nan(fundamental_data.get('npa_ratio')),
                 dividend_yield=fund_metrics.dividend_yield
             )
             self.logger.debug(f"{ticker}: Fundamental score = {enhanced_fund_analysis.overall_score if hasattr(enhanced_fund_analysis, 'overall_score') else 'N/A'}")
@@ -1351,14 +1387,14 @@ class IntegratedAnalysisEngine:
                 category=stock_cat,
                 analysis_date=datetime.now(),
                 pe_ratio=fund_metrics.pe_ratio,
-                peg_ratio=2.0,
+                peg_ratio=_numeric_or_nan(fundamental_data.get('peg_ratio')),
                 roe=fund_metrics.roe,
                 roce=fund_metrics.roce,
                 debt_equity=fund_metrics.debt_to_equity,
                 current_ratio=fund_metrics.current_ratio,
                 profit_margin=fund_metrics.net_profit_margin,
                 revenue_growth=fund_metrics.revenue_cagr_5yr,
-                fcf=100000.0,
+                fcf=_numeric_or_nan(fundamental_data.get('free_cash_flow')),
                 current_price=current_price,
                 ema_20=ma20,
                 ema_50=ema_50,
@@ -1373,7 +1409,7 @@ class IntegratedAnalysisEngine:
                 recent_low_20d=recent_low_20d,
                 recent_high_52w=high_52w,
                 recent_low_52w=low_52w,
-                npa_ratio=0.0,
+                npa_ratio=_numeric_or_nan(fundamental_data.get('npa_ratio')),
                 dividend_yield=fund_metrics.dividend_yield,
                 vwap=current_price,
                 htf_trend='uptrend' if current_price > ma200 else 'downtrend'
@@ -1427,7 +1463,11 @@ class IntegratedAnalysisEngine:
                 'scores': {
                     'fundamental_score': enhanced_fund_analysis.overall_score,
                     'technical_score': confidence_report.total_score,
-                    'confidence': confidence_report.total_score
+                    'confidence': confidence_report.total_score,
+                    'data_coverage': fundamental_data.get(
+                        'data_coverage',
+                        self.data_fetcher._data_coverage(fundamental_data)
+                    ),
                 }
             }
             
