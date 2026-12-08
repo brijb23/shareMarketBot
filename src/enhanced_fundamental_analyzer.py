@@ -175,7 +175,12 @@ class EnhancedFundamentalAnalyzer:
         )
         
         # Step 2: Calculate weighted score
-        overall_score = sum(c.score for c in components)
+        total_weight = sum(c.weight for c in components)
+        overall_score = (
+            sum(c.score for c in components) / total_weight * 10
+            if total_weight > 0
+            else 0.0
+        )
         grade = EnhancedFundamentalAnalyzer._assign_grade(overall_score)
         
         # Step 3: Articulate thesis
