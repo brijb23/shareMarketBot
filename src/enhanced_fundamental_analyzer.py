@@ -171,6 +171,7 @@ class EnhancedFundamentalAnalyzer:
         
         missing_roe = EnhancedFundamentalAnalyzer._is_missing_metric(roe)
         missing_debt = EnhancedFundamentalAnalyzer._is_missing_metric(debt_equity)
+        missing_roce = EnhancedFundamentalAnalyzer._is_missing_metric(roce)
         missing_growth = EnhancedFundamentalAnalyzer._is_missing_metric(revenue_growth)
         missing_required = (
             missing_roe
@@ -181,16 +182,18 @@ class EnhancedFundamentalAnalyzer:
         # Required missing metrics remain visible as missing and earn no component points.
         score_roe = 0.0 if missing_roe else roe
         score_debt = 0.0 if missing_debt else debt_equity
+        score_roce = 0.0 if missing_roce else roce
         score_growth = 0.0 if missing_growth else revenue_growth
 
         # Step 1: Evaluate each component
         components = EnhancedFundamentalAnalyzer._evaluate_components(
-            symbol, category, pe_ratio, peg_ratio, score_roe, roce,
+            symbol, category, pe_ratio, peg_ratio, score_roe, score_roce,
             score_debt, current_ratio, profit_margin, score_growth,
             fcf, npa_ratio, dividend_yield
         )
         for component, missing in (
             (components[0], missing_roe),
+            (components[1], missing_roce),
             (components[2], missing_debt),
             (components[3], missing_growth),
         ):
@@ -198,6 +201,11 @@ class EnhancedFundamentalAnalyzer:
                 component.value = None
                 component.score = 0.0
                 component.assessment = "Missing"
+        if category == StockCategory.FINANCIALS:
+            for component in (components[1], components[2]):
+                component.weight = 0.0
+                component.score = 0.0
+                component.assessment = "Excluded for financial sector"
         
         # Step 2: Calculate weighted score
         total_weight = sum(c.weight for c in components)
@@ -220,7 +228,7 @@ class EnhancedFundamentalAnalyzer:
         
         # Step 5: Quality assessment
         quality = EnhancedFundamentalAnalyzer._assess_quality(
-            profit_margin, fcf, components, score_roe, roce
+            profit_margin, fcf, components, score_roe, score_roce
         )
         balance = (
             "Unknown"

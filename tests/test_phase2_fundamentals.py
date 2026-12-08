@@ -7,6 +7,7 @@ import pandas as pd
 import populate_fundamentals
 import nifty50_weekly_integrated_analysis as integrated_module
 from nifty50_weekly_integrated_analysis import IntegratedDataFetcher
+from src.enhanced_fundamental_analyzer import EnhancedFundamentalAnalyzer, StockCategory
 
 
 def test_d1_profit_margin_is_saved_and_loaded_from_csv(monkeypatch, tmp_path):
@@ -37,3 +38,41 @@ def test_d1_profit_margin_is_saved_and_loaded_from_csv(monkeypatch, tmp_path):
     loaded = IntegratedDataFetcher(logging.getLogger("synthetic-d1")).load_fundamental_data("SYNTH.NS")
 
     assert loaded["net_profit_margin"] == 12.5
+
+
+def test_d2_roce_uses_ebit_over_capital_employed_not_roa(monkeypatch):
+    class SyntheticTicker:
+        info = {"returnOnAssets": 0.70}
+        financials = pd.DataFrame(
+            {"2025-03-31": [30.0]}, index=["EBIT"]
+        )
+        balance_sheet = pd.DataFrame(
+            {"2025-03-31": [200.0, 50.0]},
+            index=["Total Assets", "Current Liabilities"],
+        )
+        cashflow = pd.DataFrame()
+
+    monkeypatch.setattr(populate_fundamentals.yf, "Ticker", lambda ticker: SyntheticTicker())
+
+    result = populate_fundamentals.fetch_fundamental_data("SYNTH.NS")
+
+    assert result["roce"] == 20.0
+
+
+def test_d2_financial_score_excludes_roce_and_debt_equity():
+    def analyze(roce, debt_equity):
+        return EnhancedFundamentalAnalyzer.analyze(
+            symbol="BANK.NS",
+            category=StockCategory.FINANCIALS,
+            pe_ratio=20,
+            peg_ratio=1,
+            roe=20,
+            roce=roce,
+            debt_equity=debt_equity,
+            current_ratio=2,
+            profit_margin=20,
+            revenue_growth=20,
+            fcf=100,
+        )
+
+    assert analyze(5, 5).overall_score == analyze(40, 0.1).overall_score

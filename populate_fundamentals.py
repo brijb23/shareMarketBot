@@ -5,17 +5,56 @@ import yfinance as yf
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
+import math
 import time
+
+def _latest_statement_value(statement, row_names):
+    if statement is None or statement.empty:
+        return None
+    for row_name in row_names:
+        if row_name not in statement.index:
+            continue
+        for value in statement.loc[row_name].tolist():
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(number):
+                return number
+    return None
+
+
+def calculate_roce(financials, balance_sheet):
+    """Calculate ROCE from EBIT / (total assets - current liabilities)."""
+    ebit = _latest_statement_value(financials, ("EBIT", "Ebit"))
+    total_assets = _latest_statement_value(balance_sheet, ("Total Assets",))
+    current_liabilities = _latest_statement_value(
+        balance_sheet, ("Current Liabilities", "Total Current Liabilities")
+    )
+    if ebit is None or total_assets is None or current_liabilities is None:
+        return None
+    capital_employed = total_assets - current_liabilities
+    if capital_employed <= 0:
+        return None
+    return round(ebit / capital_employed * 100, 1)
+
 
 def fetch_fundamental_data(ticker):
     """Fetch fundamental data from yfinance for a given ticker"""
     try:
         stock = yf.Ticker(ticker)
         info = stock.info
+        try:
+            financials = stock.financials
+        except Exception:
+            financials = pd.DataFrame()
+        try:
+            balance_sheet = stock.balance_sheet
+        except Exception:
+            balance_sheet = pd.DataFrame()
         
         # Calculate growth rates from financials if available
         try:
-            financials = stock.financials
             if not financials.empty and len(financials.columns) >= 2:
                 # Revenue CAGR (using most recent 2 years)
                 revenues = financials.loc['Total Revenue'] if 'Total Revenue' in financials.index else None
@@ -56,7 +95,7 @@ def fetch_fundamental_data(ticker):
             ),
             'revenue_cagr': round(revenue_cagr, 1),
             'profit_cagr': round(profit_cagr, 1),
-            'roce': round(info.get('returnOnAssets', 0.15) * 100, 1) if info.get('returnOnAssets') else 15.0,  # yfinance doesn't have ROCE, use ROA as proxy
+            'roce': calculate_roce(financials, balance_sheet),
             'roe': round(info.get('returnOnEquity', 0.15) * 100, 1) if info.get('returnOnEquity') else 15.0,
             'debt_to_equity': round(info.get('debtToEquity', 50) / 100, 1) if info.get('debtToEquity') else 0.5,
             'dividend_yield': round(info.get('dividendYield', 0.02) * 100, 1) if info.get('dividendYield') else 2.0,
