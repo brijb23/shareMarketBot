@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from src.technical_analysis import TechnicalAnalyzer
 from src.data_models import TechnicalMetrics
 from src.constants import TECHNICAL_THRESHOLDS
-from src.market_data_utils import flatten_yfinance_columns
+from src.market_data_utils import flatten_yfinance_columns, drop_partial_today_candle
 
 warnings.filterwarnings('ignore', category=FutureWarning)
 warnings.filterwarnings('ignore', category=DeprecationWarning)
@@ -594,6 +594,7 @@ class DataCollector:
         
         original_rows = len(data)
         data = data.sort_index()
+        data = drop_partial_today_candle(data)
         data = data.dropna(subset=self.REQUIRED_PRICE_COLUMNS)
         
         if data.empty or len(data) < self.MIN_VALID_BARS:
@@ -826,6 +827,7 @@ class EnhancedAnalysisEngine:
                 self._index_cache = None
                 return None
             index_data = flatten_yfinance_columns(index_data)
+            index_data = drop_partial_today_candle(index_data)
             if 'Close' not in index_data.columns:
                 self.logger.error("Index data unavailable for relative strength: Close column missing")
                 self._index_cache = None

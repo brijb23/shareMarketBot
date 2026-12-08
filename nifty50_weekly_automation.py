@@ -12,6 +12,7 @@ import logging
 from pathlib import Path
 import traceback
 import warnings
+from src.market_data_utils import drop_partial_today_candle
 
 warnings.filterwarnings('ignore', category=FutureWarning)
 warnings.filterwarnings('ignore', category=DeprecationWarning)
@@ -586,6 +587,7 @@ class DataCollector:
         
         original_rows = len(data)
         data = data.sort_index()
+        data = drop_partial_today_candle(data)
         data = data.dropna(subset=self.REQUIRED_PRICE_COLUMNS)
         
         if data.empty or len(data) < self.MIN_VALID_BARS:

@@ -123,3 +123,23 @@ def test_integrated_index_data_flattens_yfinance_columns(monkeypatch):
     assert result["Close"].iloc[-1] == 209.0
 
 
+def test_r3_partial_today_candle_is_dropped_only_during_nse_hours():
+    import pandas as pd
+
+    from src.market_data_utils import drop_partial_today_candle
+
+    frame = pd.DataFrame(
+        {"Close": [100.0, 999.0], "Volume": [1000, 999999]},
+        index=pd.to_datetime(["2026-12-07", "2026-12-08"]),
+    )
+    during_session = drop_partial_today_candle(
+        frame, now="2026-12-08 11:00:00+05:30"
+    )
+    after_session = drop_partial_today_candle(
+        frame, now="2026-12-08 16:00:00+05:30"
+    )
+
+    assert during_session["Close"].tolist() == [100.0]
+    assert after_session["Close"].tolist() == [100.0, 999.0]
+
+

@@ -41,7 +41,11 @@ import traceback
 import warnings
 import sys
 from datetime import date
-from src.market_data_utils import flatten_yfinance_columns, yfinance_dividend_yield_percent
+from src.market_data_utils import (
+    drop_partial_today_candle,
+    flatten_yfinance_columns,
+    yfinance_dividend_yield_percent,
+)
 
 warnings.filterwarnings('ignore', category=FutureWarning)
 warnings.filterwarnings('ignore', category=DeprecationWarning)
@@ -792,6 +796,8 @@ class IntegratedDataFetcher:
             
             self.logger.debug(f"Fetching price data for {ticker}...")
             data = yf.download(ticker, start=start_date, end=end_date, progress=False)
+            data = flatten_yfinance_columns(data)
+            data = drop_partial_today_candle(data)
             
             if data.empty or len(data) < Config.MIN_DATA_POINTS:
                 self.logger.warning(f"{ticker}: Insufficient data ({len(data)} bars)")
@@ -832,6 +838,8 @@ class IntegratedDataFetcher:
                 
                 # Sequential/synchronous download (yfinance friendly)
                 data = yf.download(ticker, start=start_date, end=end_date, progress=False)
+                data = flatten_yfinance_columns(data)
+                data = drop_partial_today_candle(data)
                 
                 if data.empty or len(data) < Config.MIN_DATA_POINTS:
                     self.logger.warning(f"{ticker}: Insufficient data ({len(data)} bars) - SKIPPING")
@@ -900,11 +908,12 @@ class IntegratedDataFetcher:
             start_date = end_date - timedelta(days=days)
             
             data = yf.download('^NSEI', start=start_date, end=end_date, progress=False)
+            data = flatten_yfinance_columns(data)
+            data = drop_partial_today_candle(data)
             
             if data.empty or len(data) < Config.MIN_DATA_POINTS:
                 self.logger.warning(f"Market index: Insufficient data ({len(data)} bars)")
                 return None
-            data = flatten_yfinance_columns(data)
             if 'Close' not in data.columns:
                 self.logger.error("Market index data unavailable: Close column missing")
                 return None
