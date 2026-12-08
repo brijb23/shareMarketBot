@@ -27,32 +27,35 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           pip install -r requirements.txt
       
-      - name: Run Standard Analysis
-        continue-on-error: true
+      - name: Run analyses and validate signals
         run: |
-          echo "=========================================="
-          echo "Running Standard Analysis"
-          echo "=========================================="
-          python nifty50_weekly_automation.py
-          echo "Standard analysis completed"
-      
-      - name: Run Enhanced Analysis
-        continue-on-error: true
-        run: |
-          echo "=========================================="
-          echo "Running Enhanced Analysis"
-          echo "=========================================="
-          python nifty50_weekly_automation_enhanced.py
-          echo "Enhanced analysis completed"
-      
-      - name: Run Integrated Analysis
-        continue-on-error: true
-        run: |
-          echo "=========================================="
-          echo "Running Integrated Analysis (21 modules)"
-          echo "=========================================="
-          python nifty50_weekly_integrated_analysis.py
-          echo "Integrated analysis completed"
+          analysis_failed=0
+          run_analysis() {
+            label="$1"
+            shift
+            echo "=========================================="
+            echo "Running ${label}"
+            echo "=========================================="
+            if "$@"; then
+              echo "${label} completed"
+            else
+              status=$?
+              echo "::error::${label} failed with exit code ${status}"
+              analysis_failed=1
+            fi
+          }
+
+          run_analysis "Standard Analysis" python nifty50_weekly_automation.py
+          run_analysis "Enhanced Analysis" python nifty50_weekly_automation_enhanced.py
+          run_analysis "Integrated Analysis" python nifty50_weekly_integrated_analysis.py
+
+          if ! python .github/scripts/check_signal_distribution.py nifty50_analysis; then
+            analysis_failed=1
+          fi
+          if [ "$analysis_failed" -ne 0 ]; then
+            echo "::error::At least one analysis or signal validation failed"
+            exit 1
+          fi
       
       - name: Commit and push results
         run: |
