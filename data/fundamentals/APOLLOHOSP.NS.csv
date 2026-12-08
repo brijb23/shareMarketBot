@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-APOLLOHOSP.NS,2026-02-09,,,7.6,19.8,0.8,28.0,61.849216,11.401638,1.5,21364000000,5.0,Improving,16718999552,61.849216
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+APOLLOHOSP.NS,2026-12-08,8.1,14.8,,19.2,22.528000000000002,0.73041,0.21,59.78643,12.675577,3.58,28557000000.0,-4870125056.0,,,22375000064.0,

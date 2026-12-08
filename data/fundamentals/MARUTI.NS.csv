@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-MARUTI.NS,2026-02-09,,,15.0,15.0,0.0,90.0,31.5061,4.721195,1.5,161362000000,5.0,Improving,149315993600,31.5061
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+MARUTI.NS,2026-12-08,6.5,15.9,,17.2,12.888,0.00076,1.03,31.846762,3.9298313,1.21,190999000000.0,84165877760.0,,,134511001600.0,

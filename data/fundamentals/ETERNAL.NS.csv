@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-ETERNAL.NS,2026-02-09,,,15.0,15.0,0.1,2.0,1255.8696,8.702136,1.5,3080000000,5.0,Improving,2310000128,1255.8696
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+ETERNAL.NS,2026-12-08,0.6,97.7,,2.9,1.5879999999999999,0.18412,0.0,715.84906,10.831335,4.25,6320000000.0,936249984.0,,,4929999872.0,

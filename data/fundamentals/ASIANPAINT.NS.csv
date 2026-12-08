@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-ASIANPAINT.NS,2026-02-09,,,15.0,15.0,0.2,104.0,60.28429,11.830282,1.5,44239600000,5.0,Improving,38453600256,60.28429
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+ASIANPAINT.NS,2026-12-08,12.5,1.1,1.7,24.4,23.019000000000002,0.20507999999999998,1.13,51.518036,11.462738,6.19,70881800000.0,14947212288.0,,,48388698112.0,

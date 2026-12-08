@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-TITAN.NS,2026-02-09,28.0,15.4,8.5,36.6,2.2,27.0,91.8025,29.490847,1.5,-5410000000,5.0,Improving,41289998336,91.8025
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+TITAN.NS,2026-12-08,7.5,29.2,16.0,38.4,45.271,2.18562,0.32,60.94535,23.468317,1.8,55900000000.0,-107911249920.0,,,70319996928.0,

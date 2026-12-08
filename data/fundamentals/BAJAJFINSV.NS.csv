@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-BAJAJFINSV.NS,2026-02-09,25.4,24.9,15.0,15.0,2.4,5.0,33.788383,4.212651,1.5,-621132500000,5.0,Improving,96789397504,33.788383
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+BAJAJFINSV.NS,2026-12-08,6.5,22.9,15.2,,15.215999,2.81687,0.07,27.721024,3.498089,1.34,-553014100000.0,193113063424.0,,,106578296832.0,

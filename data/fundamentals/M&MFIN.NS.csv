@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-M&MFIN.NS,2026-02-09,,,15.0,15.0,4.4,171.0,21.990976,2.16805,1.5,-156018800000,5.0,Improving,23737300992,21.990976
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+M&MFIN.NS,2026-12-08,32.0,13.3,11.3,,13.774000000000001,4.90012,2.71,10.662675,1.3960136,0.42,-127721800000.0,,,,35976400896.0,

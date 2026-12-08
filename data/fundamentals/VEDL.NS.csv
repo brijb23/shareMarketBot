@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-VEDL.NS,2026-02-09,,,15.0,15.0,1.9,767.0,18.860987,6.604131,1.5,395620000000,5.0,Improving,135730003968,18.860987
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+VEDL.NS,2026-12-08,22.9,-19.2,,21.3,48.202,1.34123,6.5,8.500526,7.4138093,0.31,394990000000.0,157993746432.0,,,96559996928.0,

@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-ADANIPORTS.NS,2026-02-09,,,15.0,19.4,0.8,45.0,27.070549,5.030213,1.5,172262800000,5.0,Improving,124914696192,27.070549
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+ADANIPORTS.NS,2026-12-08,32.0,22.9,,11.0,15.634999999999998,0.62663,0.39,31.827436,4.2977576,1.62,203562500000.0,-5717250048.0,,,136249098240.0,

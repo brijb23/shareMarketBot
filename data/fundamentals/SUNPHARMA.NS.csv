@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-SUNPHARMA.NS,2026-02-09,10.6,49.5,15.0,15.0,0.1,97.0,37.52146,5.25362,1.5,140720900000,5.0,Improving,109152698368,37.52146
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+SUNPHARMA.NS,2026-12-08,17.8,10.4,10.6,17.9,13.104,0.03619,0.84,42.01313,5.152302,3.41,124191800000.0,75429437440.0,,,109661601792.0,

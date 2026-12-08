@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-LUPIN.NS,2026-02-09,,,10.8,24.5,0.3,55.0,23.285988,5.110406,1.5,29999400000,5.0,Improving,43246301184,23.285988
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+LUPIN.NS,2026-12-08,16.9,19.1,131.5,28.3,23.853001,0.25697,0.86,18.553047,4.0020833,0.68,73345000000.0,40197787648.0,,,52061499392.0,

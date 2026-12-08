@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-DIVISLAB.NS,2026-02-09,2.0,-9.5,10.4,17.1,0.0,50.0,65.469055,10.523244,1.5,16530000000,5.0,Improving,24849999872,65.469055
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+DIVISLAB.NS,2026-12-08,27.6,11.0,12.1,19.0,20.131999,0.00033,0.23,100.2525,18.724577,10.66,27380000000.0,-13214999552.0,,,33629999104.0,

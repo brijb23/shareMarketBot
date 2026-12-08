@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-HUDCO.NS,2026-02-09,13.5,16.4,15.0,15.0,7.1,281.0,14.029517,2.160469,1.5,-316026700000,5.0,Improving,27808000000,14.029517
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+HUDCO.NS,2026-12-08,93.1,10.0,33.3,,21.743000000000002,7.205220000000001,3.58,6.7205753,1.3047726,0.32,-339122200000.0,,,,44564598784.0,

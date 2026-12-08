@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-HCC.NS,2026-02-09,-19.1,-41.5,4.1,22.1,1.5,2.0,28.357143,3.339502,1.5,1336100000,5.0,Improving,1496700032,28.357143
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+HCC.NS,2026-12-08,3.7,-22.0,,16.0,8.6289994,0.44143,0.0,26.491528,1.8073543,3.67,8920000000.0,-3458662400.0,,,1406499968.0,

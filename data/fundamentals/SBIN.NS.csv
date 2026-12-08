@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-SBIN.NS,2026-02-09,14.0,29.9,15.0,15.0,0.5,149.0,12.747497,1.858082,1.5,484862946000,5.0,Improving,832563642368,12.747497
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+SBIN.NS,2026-12-08,23.0,10.6,14.4,,14.671999,,1.54,11.462692,1.5435196,0.46,380973900000.0,,,,904341422080.0,

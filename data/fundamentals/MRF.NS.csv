@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-MRF.NS,2026-02-09,,,15.0,15.0,0.2,16.0,27.637403,3.170011,1.5,18678000000,5.0,Improving,22300399616,27.637403
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+MRF.NS,2026-12-08,6.9,10.6,,15.6,11.06,0.19374,0.18,23.944286,2.5033453,1.77,45903000000.0,7374049792.0,,,22791800832.0,

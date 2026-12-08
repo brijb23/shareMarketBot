@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-EICHERMOT.NS,2026-02-09,,,10.1,24.9,0.0,98.0,38.706295,8.935668,1.5,39799200000,5.0,Improving,51073200128,38.706295
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+EICHERMOT.NS,2026-12-08,22.9,17.5,,26.4,24.887999999999998,0.01984,1.01,37.92136,8.726794,1.29,48048400000.0,34020024320.0,,,59764400128.0,

@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-Nuvama.NS,2026-02-09,27.2,79.8,15.0,15.0,2.4,205.0,25.083271,6.586052,1.5,-3711080000,5.0,Improving,10273049600,25.083271
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+Nuvama.NS,2026-12-08,27.7,20.0,50.5,26.0,27.118,2.9197100000000002,1.56,28.813364,7.0566564,0.87,-30135300000.0,,,,11322600448.0,

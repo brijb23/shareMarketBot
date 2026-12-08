@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-ICICIBANK.NS,2026-02-09,,,2.1,16.8,0.5,78.0,19.059515,2.863406,1.5,1228052582000,5.0,Improving,529548541952,19.059515
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+ICICIBANK.NS,2026-12-08,27.8,18.1,,,16.49,,0.73,20.465431,3.062355,0.93,673254189000.0,,,,590662795264.0,

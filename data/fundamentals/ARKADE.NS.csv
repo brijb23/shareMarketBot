@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-ARKADE.NS,2026-02-09,,,15.0,15.0,0.2,162.0,15.844697,2.438403,1.5,-2177211000,5.0,Improving,1481223936,15.844697
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+ARKADE.NS,2026-12-08,-3.7,54.7,,0.8,-2.7,0.06286,0.0,,2.2379951,,-1192890000.0,2912978176.0,,,-253007008.0,

@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-HINDUNILVR.NS,2026-02-09,,,10.2,21.8,0.0,177.0,52.591793,11.741561,1.5,118860000000,5.0,Improving,108889997312,52.591793
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+HINDUNILVR.NS,2026-12-08,22.0,2.3,,22.2,21.564,0.03405,1.84,50.028862,10.846418,10.35,109990000000.0,92607496192.0,,,105850003456.0,

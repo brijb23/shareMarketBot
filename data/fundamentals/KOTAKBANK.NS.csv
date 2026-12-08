@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-KOTAKBANK.NS,2026-02-09,,,15.0,15.0,0.5,12.0,22.663847,2.537233,1.5,169157330000,5.0,Improving,187974991872,22.663847
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+KOTAKBANK.NS,2026-12-08,28.7,14.1,,,11.834999999999999,,0.12,24.040777,2.6463988,1.48,417265124000.0,,,,214732832768.0,

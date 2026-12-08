@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-JSWSTEEL.NS,2026-02-09,5.0,-44.7,15.0,15.0,1.2,23.0,40.94048,3.658354,1.5,208990000000,5.0,Improving,74490003456,40.94048
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+JSWSTEEL.NS,2026-12-08,14.3,3.6,75.3,18.7,31.928,0.61529,0.53,11.636286,2.9149866,1.58,251520000000.0,97311252480.0,,,284389998592.0,

@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-NTPC.NS,2026-02-09,,,15.0,15.0,1.3,311.0,20.02767,1.82574,1.5,504359500000,5.0,Improving,241772707840,20.02767
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+NTPC.NS,2026-12-08,14.8,1.9,16.9,8.9,14.457999999999998,1.26,3.65,10.522023,1.4648038,0.73,509018100000.0,-164064722944.0,,,297257500672.0,

@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-AUROPHARMA.NS,2026-02-09,,,6.3,10.4,0.2,34.0,20.418999,1.994879,1.5,39246200000,5.0,Improving,34224799744,20.418999
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+AUROPHARMA.NS,2026-12-08,10.8,10.7,22.1,13.5,10.712000000000002,0.21904,0.73,27.381605,2.7612503,15.43,55263700000.0,12120975360.0,,,39901999104.0,

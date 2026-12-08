@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-TATASTEEL.NS,2026-02-09,,,15.0,15.0,1.0,183.0,0.319605,2.650188,1.5,235118100000,5.0,Improving,91689402368,0.31960505
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+TATASTEEL.NS,2026-12-08,4.7,-1.6,,11.3,11.686,0.96863,2.46,17.806452,1.9907676,2.77,350644600000.0,52245413888.0,,,115992002560.0,

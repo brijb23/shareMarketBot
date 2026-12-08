@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-NESTLEIND.NS,2026-02-09,17.0,23.1,15.0,15.0,0.1,147.0,76.4817,56.340233,1.5,29363500000,5.0,Improving,32616699904,76.4817
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+NESTLEIND.NS,2026-12-08,16.0,10.2,,62.4,79.863,0.08035,0.92,61.74941,43.556564,4.81,,36559462400.0,,,40776101888.0,

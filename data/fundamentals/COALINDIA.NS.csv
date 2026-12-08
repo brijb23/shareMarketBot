@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-COALINDIA.NS,2026-02-09,,,8.1,30.6,0.1,612.0,8.524882,2.523425,1.5,291996600000,5.0,Improving,312072503296,8.524882
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+COALINDIA.NS,2026-12-08,18.6,9.3,-0.7,19.6,28.326,0.12018000000000001,10.5,7.223864,1.891437,0.37,432146000000.0,415305596928.0,,,334066188288.0,

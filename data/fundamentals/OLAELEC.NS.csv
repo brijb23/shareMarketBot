@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-OLAELEC.NS,2026-02-09,,,-12.4,-41.8,0.7,2.0,20.0,3.19619,1.5,-23910000000,5.0,Improving,-22799998976,20.0
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+OLAELEC.NS,2026-12-08,-104.6,-7.5,,-29.7,-43.372001999999995,0.5948100000000001,0.0,,4.251286,,-7750000000.0,-6426250240.0,,,-16849999872.0,

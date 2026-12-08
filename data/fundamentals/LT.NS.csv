@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-LT.NS,2026-02-09,,,15.0,15.0,1.1,84.0,32.202915,5.58163,1.5,91607100000,5.0,Improving,171246305280,32.202915
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+LT.NS,2026-12-08,5.8,16.1,,14.6,17.875,1.05287,0.92,32.04437,5.0637965,1.97,167409700000.0,354946973696.0,,,195880992768.0,

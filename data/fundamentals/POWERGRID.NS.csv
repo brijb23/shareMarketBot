@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-POWERGRID.NS,2026-02-09,,,15.0,15.0,1.4,418.0,18.609507,2.719866,1.5,362232900000,5.0,Improving,155244904448,18.609507
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+POWERGRID.NS,2026-12-08,34.2,0.6,,11.2,15.748999999999999,1.4580199999999999,4.52,15.074627,2.2862217,7.98,409305800000.0,-143192866816.0,,,161958707200.0,

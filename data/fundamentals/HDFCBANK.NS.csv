@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-HDFCBANK.NS,2026-02-09,,,1.7,14.0,0.5,117.0,20.92076,2.553251,1.5,1195617400000,5.0,Improving,745100869632,20.92076
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+HDFCBANK.NS,2026-12-08,26.5,27.4,12.5,,11.004999999999999,,1.5,19.036066,2.2057092,2.06,1118559900000.0,,,,801021296640.0,

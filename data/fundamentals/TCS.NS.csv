@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-TCS.NS,2026-02-09,10.0,8.2,22.5,42.6,0.1,214.0,22.372135,9.397343,1.5,489080000000,5.0,Improving,477160013824,22.372135
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+TCS.NS,2026-12-08,18.2,5.8,5.3,54.9,45.573002,0.0983,1.8,18.6955,8.11004,2.32,520940000000.0,394597498880.0,,,516080009216.0,

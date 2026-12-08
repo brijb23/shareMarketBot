@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-CIPLA.NS,2026-02-09,7.9,28.0,15.0,15.0,0.0,98.0,23.862425,3.294228,1.5,50049800000,5.0,Improving,45464301568,23.862425
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+CIPLA.NS,2026-12-08,10.4,7.2,11.5,14.9,8.327,0.019690000000000003,0.87,41.821987,3.4211073,18.09,39400200000.0,-17858025472.0,,,28970299392.0,

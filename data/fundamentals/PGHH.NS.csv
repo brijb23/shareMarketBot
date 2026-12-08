@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-PGHH.NS,2026-02-09,5.5,1.2,15.0,15.0,0.0,198.0,53.830162,41.5178,1.5,4705300000,5.0,Improving,8594700288,53.830162
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+PGHH.NS,2026-12-08,18.3,3.3,14.2,135.4,85.56899999999999,0.00037,3.26,29.502235,25.918758,6.27,9240800000.0,6633812480.0,,,7766900224.0,

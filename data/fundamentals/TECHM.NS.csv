@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-TECHM.NS,2026-02-09,5.9,-8.6,15.0,15.0,0.1,278.0,31.090874,5.224852,1.5,57857000000,5.0,Improving,46237999104,31.090874
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+TECHM.NS,2026-12-08,9.0,2.2,,19.8,19.186,0.07249,2.65,30.808422,5.723662,18.51,61720000000.0,44980625408.0,,,55265001472.0,

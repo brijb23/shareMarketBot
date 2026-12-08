@@ -1,2 +1,2 @@
-symbol,date,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
-BHARTIARTL.NS,2026-02-09,,,7.8,23.1,1.2,78.0,40.320473,9.946514,1.5,983322000000,5.0,Improving,303919005696,40.320473
+symbol,date,net_profit_margin,revenue_cagr,profit_cagr,roce,roe,debt_to_equity,dividend_yield,pe_ratio,pb_ratio,peg_ratio,operating_cash_flow,free_cash_flow,interest_coverage,margin_trend,net_profit,historical_pe_median
+BHARTIARTL.NS,2026-12-08,13.6,14.9,,16.7,21.389,1.0002,1.17,40.043316,8.024906,0.71,1222296000000.0,533515370496.0,,,310105014272.0,
