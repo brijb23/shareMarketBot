@@ -7,7 +7,10 @@ import pandas as pd
 import populate_fundamentals
 import nifty50_weekly_integrated_analysis as integrated_module
 from nifty50_weekly_integrated_analysis import IntegratedDataFetcher
-from nifty50_weekly_integrated_analysis import map_sector_to_stock_category
+from nifty50_weekly_integrated_analysis import (
+    calculate_market_breadth,
+    map_sector_to_stock_category,
+)
 from src.enhanced_fundamental_analyzer import EnhancedFundamentalAnalyzer, StockCategory
 
 
@@ -158,3 +161,16 @@ def test_d5_sector_mapping_uses_exact_labels_and_neutral_default():
     assert map_sector_to_stock_category("Hospitality") == StockCategory.INDUSTRIALS
     assert map_sector_to_stock_category("IT Services") == StockCategory.INDUSTRIALS
     assert map_sector_to_stock_category(None) == StockCategory.INDUSTRIALS
+
+
+def test_d6_breadth_uses_only_latest_completed_session():
+    dates = pd.to_datetime(["2026-02-02", "2026-02-03", "2026-02-04"])
+    price_cache = {
+        "ADV.NS": pd.DataFrame({"Close": [10, 11, 1]}, index=dates),
+        "DEC.NS": pd.DataFrame({"Close": [11, 10, 100]}, index=dates),
+        "FLAT.NS": pd.DataFrame({"Close": [10, 10, 999]}, index=dates),
+    }
+
+    breadth = calculate_market_breadth(price_cache, session_date="2026-02-04")
+
+    assert breadth == {"advances": 1, "declines": 1, "unchanged": 1, "total": 3}

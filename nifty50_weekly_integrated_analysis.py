@@ -40,6 +40,7 @@ from pathlib import Path
 import traceback
 import warnings
 import sys
+from datetime import date
 from src.market_data_utils import flatten_yfinance_columns, yfinance_dividend_yield_percent
 
 warnings.filterwarnings('ignore', category=FutureWarning)
@@ -139,6 +140,36 @@ def map_sector_to_stock_category(sector):
             StockCategory.INDUSTRIALS,
         )
     return None
+
+
+def calculate_market_breadth(price_cache, session_date=None):
+    """Count advances and declines over the latest completed daily session."""
+    if session_date is None:
+        session_date = pd.Timestamp.now(tz="Asia/Kolkata").date()
+    cutoff = pd.Timestamp(session_date).normalize()
+    advances = declines = unchanged = 0
+    for frame in price_cache.values():
+        if frame is None or "Close" not in frame or frame.empty:
+            continue
+        closes = pd.to_numeric(frame["Close"], errors="coerce").dropna().sort_index()
+        completed = closes.loc[pd.to_datetime(closes.index).normalize() < cutoff]
+        if len(completed) < 2:
+            continue
+        previous, latest = float(completed.iloc[-2]), float(completed.iloc[-1])
+        if latest > previous:
+            advances += 1
+        elif latest < previous:
+            declines += 1
+        else:
+            unchanged += 1
+    if advances + declines + unchanged == 0:
+        return None
+    return {
+        "advances": advances,
+        "declines": declines,
+        "unchanged": unchanged,
+        "total": advances + declines + unchanged,
+    }
 
 # Import centralized stock universe
 from universes.stock_universe import get_stock_universe
@@ -1180,24 +1211,31 @@ class IntegratedAnalysisEngine:
                     14
                 )
                 index_atr_values = [index_atr_single] * len(index_closes)  # Broadcast current ATR
-                market_breadth = {'advances': 250, 'declines': 250}  # Balanced market assumption
+                market_breadth = calculate_market_breadth(
+                    self.data_fetcher.price_cache
+                )
                 current_index_price = float(index_closes[-1])
                 current_index_atr = index_atr_single
             else:
-                index_closes = [current_price]
-                index_atr_values = [1.0]
-                market_breadth = {'advances': 1, 'declines': 1}
-                current_index_price = current_price
-                current_index_atr = 1.0
-            
-            market_regime = self.regime_filter.analyze(
-                index_prices=index_closes,
-                index_atr_values=index_atr_values,
-                market_breadth=market_breadth,
-                current_price=current_index_price,
-                current_atr=current_index_atr
+                index_closes = []
+                index_atr_values = []
+                market_breadth = calculate_market_breadth(
+                    self.data_fetcher.price_cache
+                )
+
+            market_regime = None
+            if index_closes and index_atr_values and market_breadth:
+                market_regime = self.regime_filter.analyze(
+                    index_prices=index_closes,
+                    index_atr_values=index_atr_values,
+                    market_breadth=market_breadth,
+                    current_price=float(index_closes[-1]),
+                    current_atr=float(index_atr_values[-1]),
+                )
+            self.logger.debug(
+                f"{ticker}: Market regime = "
+                f"{market_regime.regime_type.value if market_regime else 'UNAVAILABLE'}"
             )
-            self.logger.debug(f"{ticker}: Market regime = {market_regime.regime_type.value if hasattr(market_regime, 'regime_type') else 'UNKNOWN'}")
             
             # ================================================================
             # STEP 3: ENHANCED FUNDAMENTAL ANALYSIS (Module: EnhancedFundamentalAnalyzer)
@@ -1360,8 +1398,8 @@ class IntegratedAnalysisEngine:
             # ================================================================
             # STEP 10: DATA CONFIDENCE DETECTION (Module: DataConfidenceDetector)
             # ================================================================
-            regime_type = market_regime.get('regime_type', 'TRENDING') if isinstance(market_regime, dict) else 'TRENDING'
-            regime_strength = market_regime.get('regime_strength', 0.5) if isinstance(market_regime, dict) else 0.5
+            regime_type = market_regime.regime_type.value if market_regime else 'UNKNOWN'
+            regime_strength = market_regime.regime_strength / 100 if market_regime else 0.0
             
             data_confidence_state, cap_reason_detect = self.data_confidence_detector.detect_state(
                 fundamental_data=fundamental_data,
@@ -1432,7 +1470,10 @@ class IntegratedAnalysisEngine:
                 npa_ratio=_numeric_or_nan(fundamental_data.get('npa_ratio')),
                 dividend_yield=fund_metrics.dividend_yield,
                 vwap=current_price,
-                htf_trend='uptrend' if current_price > ma200 else 'downtrend'
+                htf_trend='uptrend' if current_price > ma200 else 'downtrend',
+                index_prices=index_closes or None,
+                index_atr_values=index_atr_values or None,
+                market_breadth=market_breadth,
             )
             self.logger.debug(f"{ticker}: Investment decision = {investment_view.decision if hasattr(investment_view, 'decision') else 'N/A'}")
             
@@ -1622,7 +1663,7 @@ class IntegratedAnalysisEngine:
         if fund_analysis.validity == 'WEAK':
             return 'HOLD'
 
-        if market_regime.regime_type == MarketRegimeType.RISK_OFF:
+        if market_regime and market_regime.regime_type == MarketRegimeType.RISK_OFF:
             return 'HOLD'
 
         if tech_analysis.setup_type == TechSetupType.NO_TRADE:

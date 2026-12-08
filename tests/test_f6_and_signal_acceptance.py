@@ -212,6 +212,15 @@ def test_integrated_analyze_stock_acceptance_end_to_end():
     market = _integrated_price_data()
     index = _integrated_price_data()
     engine = IntegratedAnalysisEngine(logging.getLogger("synthetic-integrated"), index)
+    decision_engine = engine.refactored_decision_engine
+    original_analyze = decision_engine.analyze_stock
+    decision_inputs = []
+
+    def capture_decision_inputs(*args, **kwargs):
+        decision_inputs.append(kwargs)
+        return original_analyze(*args, **kwargs)
+
+    decision_engine.analyze_stock = capture_decision_inputs
 
     decisions = []
     for ticker, fundamentals in (
@@ -235,3 +244,8 @@ def test_integrated_analyze_stock_acceptance_end_to_end():
     assert breakout["trade_setup_status"] == "BUY", breakout
     assert breakout["target_price"] > breakout["current_price"]
     assert 0 < breakout["stop_loss"] < breakout["current_price"]
+    assert decision_inputs[-1]["index_prices"] == index["Close"].tolist()
+    assert decision_inputs[-1]["index_atr_values"]
+    assert decision_inputs[-1]["market_breadth"] == {
+        "advances": 4, "declines": 0, "unchanged": 0, "total": 4
+    }
