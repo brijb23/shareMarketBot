@@ -286,3 +286,31 @@ def test_d8_revenue_cagr_is_shared_and_requires_three_annual_points(monkeypatch,
         "SHORT.NS"
     )
     assert pd.isna(short_live["revenue_cagr_5yr"])
+
+
+def test_d9_synthetic_live_fallback_is_read_only(monkeypatch, tmp_path):
+    class SyntheticTicker:
+        info = {
+            "sector": "Technology",
+            "returnOnEquity": 0.2,
+            "debtToEquity": 20,
+            "revenueGrowth": 0.99,
+            "profitMargins": 0.12,
+        }
+        financials = pd.DataFrame(
+            [[144.0, 121.0, 100.0]],
+            index=["Operating Revenue"],
+            columns=pd.to_datetime(["2025-03-31", "2024-03-31", "2023-03-31"]),
+        )
+        balance_sheet = pd.DataFrame()
+        cashflow = pd.DataFrame()
+
+    monkeypatch.setattr(integrated_module.Config, "FUNDAMENTAL_DATA_DIR", tmp_path)
+    monkeypatch.setattr(integrated_module.yf, "Ticker", lambda ticker: SyntheticTicker())
+    loaded = IntegratedDataFetcher(logging.getLogger("synthetic-d9")).load_fundamental_data(
+        "NONCSV.NS"
+    )
+
+    assert loaded["revenue_cagr_5yr"] == 20.0
+    assert loaded["data_coverage"]["available"] > 0
+    assert not (tmp_path / "NONCSV.NS.csv").exists()
