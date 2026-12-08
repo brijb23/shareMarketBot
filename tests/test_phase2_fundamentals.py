@@ -76,3 +76,17 @@ def test_d2_financial_score_excludes_roce_and_debt_equity():
         )
 
     assert analyze(5, 5).overall_score == analyze(40, 0.1).overall_score
+
+
+def test_d3_yfinance_dividend_yield_is_already_percent(monkeypatch):
+    class SyntheticTicker:
+        info = {"dividendYield": 2.14}
+        financials = pd.DataFrame()
+        balance_sheet = pd.DataFrame()
+        cashflow = pd.DataFrame()
+
+    monkeypatch.setattr(populate_fundamentals.yf, "Ticker", lambda ticker: SyntheticTicker())
+
+    result = populate_fundamentals.fetch_fundamental_data("SYNTH.NS")
+
+    assert result["dividend_yield"] == 2.14

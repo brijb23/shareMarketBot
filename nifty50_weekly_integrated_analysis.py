@@ -40,7 +40,7 @@ from pathlib import Path
 import traceback
 import warnings
 import sys
-from src.market_data_utils import flatten_yfinance_columns
+from src.market_data_utils import flatten_yfinance_columns, yfinance_dividend_yield_percent
 
 warnings.filterwarnings('ignore', category=FutureWarning)
 warnings.filterwarnings('ignore', category=DeprecationWarning)
@@ -911,7 +911,9 @@ class IntegratedDataFetcher:
                 'eps_cagr_5yr': 10.0,  # Default
                 'profit_cagr_5yr': 10.0,  # Default
                 'net_profit_margin': info.get('profitMargins', 0.10) * 100 if info.get('profitMargins') else 10.0,
-                'dividend_yield': info.get('dividendYield', 0.02) * 100 if info.get('dividendYield') else 2.0,
+                'dividend_yield': yfinance_dividend_yield_percent(
+                    info.get('dividendYield')
+                ),
                 'pe_percentile': 50.0,  # Default
                 'debt_service_coverage': 2.0,  # Default
                 'sector': info.get('sector', 'Unknown'),

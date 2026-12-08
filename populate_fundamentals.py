@@ -7,6 +7,7 @@ from pathlib import Path
 from datetime import datetime
 import math
 import time
+from src.market_data_utils import yfinance_dividend_yield_percent
 
 def _latest_statement_value(statement, row_names):
     if statement is None or statement.empty:
@@ -98,7 +99,7 @@ def fetch_fundamental_data(ticker):
             'roce': calculate_roce(financials, balance_sheet),
             'roe': round(info.get('returnOnEquity', 0.15) * 100, 1) if info.get('returnOnEquity') else 15.0,
             'debt_to_equity': round(info.get('debtToEquity', 50) / 100, 1) if info.get('debtToEquity') else 0.5,
-            'dividend_yield': round(info.get('dividendYield', 0.02) * 100, 1) if info.get('dividendYield') else 2.0,
+            'dividend_yield': yfinance_dividend_yield_percent(info.get('dividendYield')),
             'pe_ratio': round(info.get('trailingPE', 20), 6) if info.get('trailingPE') else 20.0,
             'pb_ratio': round(info.get('priceToBook', 1.5), 6) if info.get('priceToBook') else 1.5,
             'peg_ratio': round(info.get('pegRatio', 1.5), 10) if info.get('pegRatio') else 1.5,

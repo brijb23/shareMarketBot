@@ -19,3 +19,13 @@ def flatten_yfinance_columns(data):
                 for column in data.columns
             ]
     return data
+
+
+def yfinance_dividend_yield_percent(value):
+    """Return yfinance 0.2.66 dividendYield unchanged; it is already percent."""
+    if value is None:
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None

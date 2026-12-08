@@ -19,6 +19,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 import yfinance as yf
 from src.dashboard_utils import integrated_signal_summary, normalize_integrated_decision
+from src.market_data_utils import yfinance_dividend_yield_percent
 
 # ============================================================================
 # CONFIG
@@ -415,7 +416,9 @@ def analyze_single_stock_ticker(ticker: str):
         debt_to_equity = float(info.get('debtToEquity', 0.5) if info.get('debtToEquity') is not None else 0.5)
         pe_ratio = float(info.get('trailingPE', 20) if info.get('trailingPE') is not None else 20)
         pb_ratio = float(info.get('priceToBook', 2.0) if info.get('priceToBook') is not None else 2.0)
-        dividend_yield = float(info.get('dividendYield', 0.02) * 100 if info.get('dividendYield') else 2)
+        dividend_yield = yfinance_dividend_yield_percent(info.get('dividendYield'))
+        if dividend_yield is None:
+            dividend_yield = 0.02
 
         fundamental_ok = (
             profit_margin >= 5 and roe >= 12 and roce >= 10 and revenue_growth >= 8 and
