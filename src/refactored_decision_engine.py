@@ -297,11 +297,9 @@ class RefactoredDecisionEngine:
     ) -> InvestmentView:
         """Convert fundamental analysis to investment view layer."""
         
-        # Invalid or weak fundamentals constrain the investment view directly.
+        # Invalid fundamentals constrain the investment view directly.
         if fund_analysis.validity == "INVALID":
             decision = InvestmentDecision.AVOID
-        elif fund_analysis.validity == "WEAK":
-            decision = InvestmentDecision.HOLD
         elif fund_analysis.overall_score >= 75:
             decision = InvestmentDecision.ACCUMULATE
         elif fund_analysis.overall_score >= 55:
