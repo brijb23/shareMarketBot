@@ -18,6 +18,7 @@ import numpy as np
 from datetime import datetime, timedelta
 from pathlib import Path
 import yfinance as yf
+from src.dashboard_utils import integrated_signal_summary, normalize_integrated_decision
 
 # ============================================================================
 # CONFIG
@@ -855,18 +856,14 @@ def main():
                     metadata = {
                         'Generated_Date': datetime.now().isoformat(),
                         'Total_Stocks': len(recommendations),
-                        'Signal_Summary': {
-                            'ACCUMULATE': sum(1 for r in recommendations if r.get('decision') == 'InvestmentDecision.ACCUMULATE'),
-                            'HOLD': sum(1 for r in recommendations if r.get('decision') == 'InvestmentDecision.HOLD'),
-                            'AVOID': sum(1 for r in recommendations if r.get('decision') == 'InvestmentDecision.AVOID')
-                        }
+                        'Signal_Summary': integrated_signal_summary(recommendations)
                     }
                     
                     # Transform integrated data to match dashboard format
                     transformed_recs = []
                     for rec in recommendations:
                         # Map integrated analysis fields to dashboard format
-                        decision = rec.get('decision', '').replace('InvestmentDecision.', '')
+                        decision = normalize_integrated_decision(rec.get('decision'))
                         transformed = {
                             'Ticker': rec.get('ticker', 'N/A'),
                             'Signal': decision if decision in ['ACCUMULATE', 'HOLD', 'AVOID'] else 'AVOID',
