@@ -1164,8 +1164,9 @@ class IntegratedAnalysisEngine:
             # ================================================================
             # STEP 4: ENHANCED TECHNICAL ANALYSIS (Module: EnhancedTechnicalAnalyzer)
             # ================================================================
-            recent_high_20d = price_data['High'].tail(20).max() if len(price_data) >= 20 else current_price
-            recent_low_20d = price_data['Low'].tail(20).min() if len(price_data) >= 20 else current_price
+            recent_high_20d, recent_low_20d = self._previous_20d_range(
+                price_data, current_price
+            )
             ema_50 = float(price_data['Close'].ewm(span=50).mean().iloc[-1]) if len(price_data) >= 50 else current_price
             vwap_val = current_price  # Placeholder
             
@@ -1467,6 +1468,17 @@ class IntegratedAnalysisEngine:
     # ================================================================
     # HELPER METHODS FOR CALCULATIONS
     # ================================================================
+
+    @staticmethod
+    def _previous_20d_range(price_data, current_price):
+        """Return the high and low for the 20 sessions before the latest candle."""
+        previous_sessions = price_data.iloc[:-1].tail(20)
+        if len(previous_sessions) < 20:
+            return current_price, current_price
+        return (
+            float(previous_sessions['High'].max()),
+            float(previous_sessions['Low'].min()),
+        )
     
     def _calculate_rsi(self, close_prices, period=14):
         """Calculate RSI (Relative Strength Index)"""

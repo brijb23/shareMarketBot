@@ -4,6 +4,7 @@ from src.enhanced_fundamental_analyzer import (
     EnhancedFundamentalAnalyzer,
     StockCategory,
 )
+from nifty50_weekly_integrated_analysis import IntegratedAnalysisEngine
 
 
 def _fundamentals(category):
@@ -28,3 +29,19 @@ def test_fundamental_score_is_normalized_to_zero_to_100():
 
         assert analysis.overall_score == 100
         assert analysis.grade == "A+"
+
+
+def test_breakout_range_uses_twenty_sessions_before_today():
+    import pandas as pd
+
+    history = pd.DataFrame(
+        {
+            "High": list(range(100, 120)) + [500],
+            "Low": list(range(80, 100)) + [1],
+        }
+    )
+
+    prior_high, prior_low = IntegratedAnalysisEngine._previous_20d_range(history, 500)
+
+    assert prior_high == 119
+    assert prior_low == 80
