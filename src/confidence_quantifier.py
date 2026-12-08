@@ -40,10 +40,8 @@ class SetupType(Enum):
 
 @dataclass
 class HistoricalPerformance:
-    """Historical performance metrics for a setup type."""
+    """Non-win-rate reference parameters for a setup type."""
     setup_type: SetupType
-    sample_size: int           # Number of similar trades
-    win_rate: float           # % of trades that hit targets (0-100)
     avg_rr_ratio: float       # Average actual risk:reward achieved
     avg_drawdown_pct: float   # Average loss from entry to stop
     max_drawdown_pct: float   # Worst case drawdown
@@ -55,7 +53,6 @@ class HistoricalPerformance:
 @dataclass
 class ConfidenceMetrics:
     """Quantitative confidence breakdown."""
-    win_rate_score: float           # 0-30 points
     rr_score: float                 # 0-20 points
     structure_score: float          # 0-20 points
     thesis_clarity_score: float     # 0-15 points
@@ -64,9 +61,9 @@ class ConfidenceMetrics:
     total_confidence: float         # 0-100 (sum of all)
     confidence_grade: str           # "A+", "A", "B+", "B", "C", "NO TRADE"
     
-    win_scenario: Tuple[float, str]      # (probability, description)
-    base_scenario: Tuple[float, str]     # (probability, description)
-    worst_scenario: Tuple[float, str]    # (probability, description)
+    win_scenario: Tuple[Optional[float], str]
+    base_scenario: Tuple[Optional[float], str]
+    worst_scenario: Tuple[Optional[float], str]
 
 
 class ConfidenceQuantifier:
@@ -95,12 +92,10 @@ class ConfidenceQuantifier:
     CONFIDENCE_CEILING = 90.0       # Max confidence even with perfect setup
     CONFIDENCE_FLOOR = 10.0         # Min confidence if any setup exists
     
-    # Historical performance baselines by setup type and sector
+    # Reference parameters used for risk-reward and drawdown scoring.
     HISTORICAL_BASELINES = {
         (SetupType.TREND_CONTINUATION_BUY, "tech"): HistoricalPerformance(
             setup_type=SetupType.TREND_CONTINUATION_BUY,
-            sample_size=284,
-            win_rate=58.5,
             avg_rr_ratio=2.3,
             avg_drawdown_pct=4.2,
             max_drawdown_pct=8.5,
@@ -110,8 +105,6 @@ class ConfidenceQuantifier:
         ),
         (SetupType.TREND_CONTINUATION_BUY, "psu"): HistoricalPerformance(
             setup_type=SetupType.TREND_CONTINUATION_BUY,
-            sample_size=156,
-            win_rate=62.1,
             avg_rr_ratio=2.8,
             avg_drawdown_pct=3.1,
             max_drawdown_pct=6.2,
@@ -121,8 +114,6 @@ class ConfidenceQuantifier:
         ),
         (SetupType.TREND_CONTINUATION_BUY, "fmcg"): HistoricalPerformance(
             setup_type=SetupType.TREND_CONTINUATION_BUY,
-            sample_size=89,
-            win_rate=64.0,
             avg_rr_ratio=2.9,
             avg_drawdown_pct=2.8,
             max_drawdown_pct=5.1,
@@ -132,8 +123,6 @@ class ConfidenceQuantifier:
         ),
         (SetupType.BREAKOUT_RETEST, "tech"): HistoricalPerformance(
             setup_type=SetupType.BREAKOUT_RETEST,
-            sample_size=145,
-            win_rate=51.0,
             avg_rr_ratio=3.1,
             avg_drawdown_pct=5.8,
             max_drawdown_pct=12.3,
@@ -143,8 +132,6 @@ class ConfidenceQuantifier:
         ),
         (SetupType.MEAN_REVERSION, "tech"): HistoricalPerformance(
             setup_type=SetupType.MEAN_REVERSION,
-            sample_size=78,
-            win_rate=45.0,
             avg_rr_ratio=1.8,
             avg_drawdown_pct=7.2,
             max_drawdown_pct=15.1,
@@ -197,11 +184,7 @@ class ConfidenceQuantifier:
         # Get historical baseline for this setup and sector
         baseline = ConfidenceQuantifier._get_baseline(setup_type, sector, volatility_regime)
         
-        # Calculate component scores
-        win_rate_score = ConfidenceQuantifier._score_win_rate(
-            baseline.win_rate, breakout_confirmed, current_price_in_zone
-        )
-        
+        # Calculate evidence available from this setup; no unsupported win-rate data is used.
         rr_score = ConfidenceQuantifier._score_rr_ratio(
             rr_ratio, baseline.avg_rr_ratio
         )
@@ -220,8 +203,7 @@ class ConfidenceQuantifier:
         
         # Total confidence
         total_confidence = (
-            win_rate_score + rr_score + structure_score + 
-            thesis_score + drawdown_score
+            rr_score + structure_score + thesis_score + drawdown_score
         )
         
         # Grade assignment
@@ -235,7 +217,6 @@ class ConfidenceQuantifier:
             )
         
         return ConfidenceMetrics(
-            win_rate_score=win_rate_score,
             rr_score=rr_score,
             structure_score=structure_score,
             thesis_clarity_score=thesis_score,
@@ -246,30 +227,6 @@ class ConfidenceQuantifier:
             base_scenario=base_scenario,
             worst_scenario=worst_scenario,
         )
-    
-    @staticmethod
-    def _score_win_rate(historical_wr: float, breakout_confirmed: bool,
-                        price_in_zone: bool) -> float:
-        """
-        Win rate contribution: 0-30 points
-        
-        Base: Historical win rate
-        Adjustments:
-        - +5 if breakout confirmed (volume + close above resistance)
-        - +3 if price already in buy zone
-        - -5 if no breakout confirmation
-        """
-        score = (historical_wr / 100) * 25  # Convert 60% -> 15 points
-        
-        if breakout_confirmed:
-            score += 5
-        elif not price_in_zone:
-            score -= 5
-        
-        if price_in_zone:
-            score += 3
-        
-        return min(30, max(0, score))
     
     @staticmethod
     def _score_rr_ratio(actual_rr: Optional[float], historical_rr: float) -> float:
@@ -385,19 +342,10 @@ class ConfidenceQuantifier:
             (win_prob, win_desc), (base_prob, base_desc), (worst_prob, worst_desc)
         """
         
-        # Win scenario: Target hit, thesis confirmed
-        win_prob = baseline.win_rate * (confidence / 100) * 0.9
         win_desc = f"Target hit within {baseline.avg_time_to_target} days (R:R = {rr_ratio:.1f}x if achieved)"
-        
-        # Base scenario: Partial move, positive
-        base_prob = min(25, 100 - win_prob - 15)
         base_desc = f"Partial move (+3-8%), position exited at scale (no thesis break)"
-        
-        # Worst scenario: Stop loss hit
-        worst_prob = 15 + (100 - confidence) * 0.1
         worst_desc = f"Stop loss hit ({baseline.avg_drawdown_pct:.1f}% avg loss)"
-        
-        return (win_prob, win_desc), (base_prob, base_desc), (worst_prob, worst_desc)
+        return (None, win_desc), (None, base_desc), (None, worst_desc)
     
     @staticmethod
     def _get_baseline(setup_type: SetupType, sector: str,
@@ -416,8 +364,6 @@ class ConfidenceQuantifier:
         # Ultimate fallback: conservative defaults
         return HistoricalPerformance(
             setup_type=setup_type,
-            sample_size=50,
-            win_rate=45.0,
             avg_rr_ratio=2.0,
             avg_drawdown_pct=6.0,
             max_drawdown_pct=12.0,
@@ -430,7 +376,6 @@ class ConfidenceQuantifier:
     def _no_trade_confidence() -> ConfidenceMetrics:
         """Return NO TRADE confidence metrics."""
         return ConfidenceMetrics(
-            win_rate_score=0,
             rr_score=0,
             structure_score=0,
             thesis_clarity_score=0,

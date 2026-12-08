@@ -399,11 +399,6 @@ class RefactoredDecisionEngine:
             volume_confirmed=output_setup is not None if output_setup else False,
         )
         
-        # Get historical baseline
-        baseline = ConfidenceQuantifier._get_baseline(
-            conf_setup_type, sector, volatility_regime
-        )
-        
         base_confidence = confidence_metrics.total_confidence
         
         # APPLY RISK MULTIPLIERS
@@ -478,7 +473,6 @@ class RefactoredDecisionEngine:
         return ConfidenceReport(
             total_score=calibrated_confidence,  # Use calibrated confidence
             grade=final_grade,
-            win_rate_component=confidence_metrics.win_rate_score,
             rr_component=confidence_metrics.rr_score,
             structure_component=confidence_metrics.structure_score,
             thesis_component=confidence_metrics.thesis_clarity_score,
@@ -487,8 +481,6 @@ class RefactoredDecisionEngine:
             base_scenario=confidence_metrics.base_scenario,
             worst_scenario=confidence_metrics.worst_scenario,
             setup_type=conf_setup_type.value,
-            historical_win_rate=baseline.win_rate,
-            sample_size=baseline.sample_size,
             uncertainty_statement=uncertainty_statement,
             regime_adjustment=regime_adjustment,
             regime_explanation=regime_explanation,

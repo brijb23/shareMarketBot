@@ -12,6 +12,13 @@ from nifty50_weekly_integrated_analysis import (
     map_sector_to_stock_category,
 )
 from src.enhanced_fundamental_analyzer import EnhancedFundamentalAnalyzer, StockCategory
+from src.confidence_quantifier import ConfidenceQuantifier, SetupType as ConfidenceSetupType
+from src.two_layer_output import (
+    ConfidenceReport,
+    InvestmentDecision,
+    InvestmentView,
+    TwoLayerOutputFormatter,
+)
 
 
 def test_d1_profit_margin_is_saved_and_loaded_from_csv(monkeypatch, tmp_path):
@@ -174,3 +181,58 @@ def test_d6_breadth_uses_only_latest_completed_session():
     breadth = calculate_market_breadth(price_cache, session_date="2026-02-04")
 
     assert breadth == {"advances": 1, "declines": 1, "unchanged": 1, "total": 3}
+
+
+def test_d7_confidence_does_not_score_or_publish_unbacked_win_rates():
+    confidence = ConfidenceQuantifier.quantify(
+        setup_type=ConfidenceSetupType.BREAKOUT_RETEST,
+        sector="general",
+        volatility_regime="normal",
+        fund_score=90,
+        tech_score=90,
+        rr_ratio=4,
+        structure_signals=5,
+        breakout_confirmed=True,
+        thesis_clear=True,
+        invalidation_defined=True,
+        current_price_in_zone=True,
+        volume_confirmed=True,
+    )
+
+    assert not hasattr(confidence, "win_rate_score")
+    assert confidence.total_confidence <= 80
+    assert confidence.win_scenario[0] is None
+    baseline = ConfidenceQuantifier._get_baseline(
+        ConfidenceSetupType.BREAKOUT_RETEST, "general", "normal"
+    )
+    assert not hasattr(baseline, "win_rate")
+    assert not hasattr(baseline, "sample_size")
+
+    report = ConfidenceReport(
+        total_score=confidence.total_confidence,
+        grade=confidence.confidence_grade,
+        rr_component=confidence.rr_score,
+        structure_component=confidence.structure_score,
+        thesis_component=confidence.thesis_clarity_score,
+        drawdown_component=confidence.drawdown_score,
+        win_scenario=confidence.win_scenario,
+        base_scenario=confidence.base_scenario,
+        worst_scenario=confidence.worst_scenario,
+        setup_type="breakout_retest",
+        uncertainty_statement="Synthetic confidence report",
+    )
+    view = InvestmentView(
+        symbol="SYNTH.NS",
+        decision=InvestmentDecision.HOLD,
+        thesis_summary="Synthetic thesis",
+        fundamental_strengths=[],
+        fundamental_risks=[],
+        invalidation_condition="Synthetic invalidation",
+        fund_score=80,
+        sector="synthetic",
+        analysis_date="2026-01-01",
+    )
+    output = TwoLayerOutputFormatter.format_report("SYNTH.NS", view, None, report).lower()
+    assert "win rate" not in output
+    assert "similar trades" not in output
+    assert "win (" not in output

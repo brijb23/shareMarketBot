@@ -18,9 +18,8 @@ LAYER 2: TRADE SETUP (OPTIONAL)
 - Status: BUY / WAIT / NO TRADE
 
 CONFIDENCE:
-- Quantitative score (0-100) with breakdown
-- Historical performance of similar setups
-- Scenario probabilities (best/base/worst)
+- Quantitative score with a breakdown of technical and risk factors
+- Scenario descriptions without unsupported probabilities
 - Clear statement of uncertainty
 """
 
@@ -81,21 +80,18 @@ class ConfidenceReport:
     total_score: float               # 0-100 (after all multipliers applied)
     grade: str                       # "A+", "A", "B+", etc.
     
-    win_rate_component: float        # 0-30
     rr_component: float              # 0-20
     structure_component: float       # 0-20
     thesis_component: float          # 0-15
     drawdown_component: float        # 0-15
     
     # Scenarios
-    win_scenario: Tuple[float, str]      # (probability %, description)
-    base_scenario: Tuple[float, str]
-    worst_scenario: Tuple[float, str]
+    win_scenario: Tuple[Optional[float], str]
+    base_scenario: Tuple[Optional[float], str]
+    worst_scenario: Tuple[Optional[float], str]
     
     # Historical context
     setup_type: str
-    historical_win_rate: float
-    sample_size: int
     uncertainty_statement: str
     
     # Risk adjustments
@@ -294,7 +290,6 @@ class TwoLayerOutputFormatter:
             lines.append("")
         
         lines.append("Confidence Components:")
-        lines.append(f"  • Win Rate:      {conf.win_rate_component:>2.0f}/30  (historical validation)")
         lines.append(f"  • R:R Ratio:     {conf.rr_component:>2.0f}/20  (risk-reward balance)")
         lines.append(f"  • Structure:     {conf.structure_component:>2.0f}/20  (chart confirmation)")
         lines.append(f"  • Thesis:        {conf.thesis_component:>2.0f}/15  (fundamental basis)")
@@ -302,7 +297,6 @@ class TwoLayerOutputFormatter:
         lines.append("")
         
         lines.append("Setup Type: " + conf.setup_type)
-        lines.append(f"Historical Performance: {conf.historical_win_rate:.1f}% win rate ({conf.sample_size} similar trades)")
         lines.append("")
         
         # RISK ADJUSTMENTS SECTION - COMPACT
@@ -360,9 +354,9 @@ class TwoLayerOutputFormatter:
         base_prob, base_desc = conf.base_scenario
         worst_prob, worst_desc = conf.worst_scenario
         
-        lines.append(f"  WIN ({win_prob:.0f}%):    {win_desc}")
-        lines.append(f"  BASE ({base_prob:.0f}%):   {base_desc}")
-        lines.append(f"  WORST ({worst_prob:.0f}%): {worst_desc}")
+        lines.append(f"  WIN:    {win_desc}")
+        lines.append(f"  BASE:   {base_desc}")
+        lines.append(f"  WORST:  {worst_desc}")
         lines.append("")
         
         lines.append("Uncertainty Statement:")
@@ -425,14 +419,12 @@ CONFIDENCE & SCENARIOS
 Overall Confidence: 74/100 [A]
 
 Confidence Breakdown:
-  • Win Rate Component:    18/30
   • R:R Ratio Component:   18/20
   • Structure Component:   16/20
   • Thesis Component:      12/15
   • Drawdown Component:    10/15
 
 Setup Type: Trend Continuation
-Historical Win Rate: 62.1% (156 similar trades)
 
 Scenario Analysis:
   WIN (48%):    Target hit within 45 days (R:R = 3.2x if achieved)
