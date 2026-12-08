@@ -1179,6 +1179,17 @@ class Orchestrator:
             self.logger.info("\n[STEP 4] GENERATING OUTPUT FILES")
             generator = OutputGenerator(self.logger)
             files = generator.generate_all(results)
+            required_outputs = [
+                Path(path) for path in files
+                if Path(path).name.startswith('NIFTY50_WEEKLY_ENHANCED_')
+                and Path(path).suffix.lower() == '.json'
+            ]
+            if not required_outputs or any(
+                not path.is_file() or path.stat().st_size == 0
+                for path in required_outputs
+            ):
+                self.logger.error("[ERROR] Analysis produced no usable JSON output.")
+                return False
             
             # Summary
             self.logger.info("\n" + "=" * 80)

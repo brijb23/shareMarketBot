@@ -27,46 +27,37 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel
           pip install -r requirements.txt
       
-      - name: Run analyses and validate signals
-        run: |
-          analysis_failed=0
-          run_analysis() {
-            label="$1"
-            shift
-            echo "=========================================="
-            echo "Running ${label}"
-            echo "=========================================="
-            if "$@"; then
-              echo "${label} completed"
-            else
-              status=$?
-              echo "::error::${label} failed with exit code ${status}"
-              analysis_failed=1
-            fi
-          }
-
-          run_analysis "Standard Analysis" python nifty50_weekly_automation.py
-          run_analysis "Enhanced Analysis" python nifty50_weekly_automation_enhanced.py
-          run_analysis "Integrated Analysis" python nifty50_weekly_integrated_analysis.py
-
-          if ! python .github/scripts/check_signal_distribution.py nifty50_analysis; then
-            analysis_failed=1
-          fi
-          if [ "$analysis_failed" -ne 0 ]; then
-            echo "::error::At least one analysis or signal validation failed"
-            exit 1
-          fi
+      - name: Run analyses and validate run outputs
+        id: analyses
+        run: >-
+          python .github/scripts/run_daily_analyses.py
+          --repo-root .
+          --output-dir nifty50_analysis
+          --manifest "${RUNNER_TEMP}/analysis-output-manifest.txt"
       
       - name: Commit and push results
+        if: always()
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add nifty50_analysis/*.json nifty50_analysis/*.csv nifty50_analysis/*.txt nifty50_analysis/*.md
-          git diff --staged --quiet || git commit -m "Automated analysis: $(date +'%Y-%m-%d %H:%M:%S')"
-          git pull origin main --no-rebase
-          git push origin main
+          manifest="${RUNNER_TEMP}/analysis-output-manifest.txt"
+          if [ -s "$manifest" ]; then
+            git add --pathspec-from-file="$manifest"
+            if ! git diff --staged --quiet; then
+              git commit -m "Automated analysis: $(date +'%Y-%m-%d %H:%M:%S')"
+              git push origin HEAD:main
+            fi
+          fi
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fail job when any analysis failed
+        if: always()
+        run: |
+          if [ "${{ steps.analyses.outputs.analysis_failed }}" = "true" ] || [ "${{ steps.analyses.outcome }}" != "success" ]; then
+            echo "::error::At least one analysis or output validation failed"
+            exit 1
+          fi
       
       - name: Upload analysis artifacts
         if: always()

@@ -1763,6 +1763,9 @@ def main():
         logger.info(f"Bulk-fetching price data for {len(stocks_to_analyze)} stocks (SYNCHRONOUS)...")
         price_cache = fetcher.bulk_fetch_all_price_data(stocks_to_analyze)
         logger.info(f"PHASE 1: Price data fetched for {len(price_cache)} stocks")
+        if not price_cache:
+            logger.error("Critical failure: no price data available for analysis")
+            return False
         
         logger.info(f"Bulk-fetching fundamental data for cached stocks...")
         fetcher.bulk_fetch_all_fundamental_data(stocks_to_analyze)
@@ -1856,6 +1859,13 @@ def main():
             csv_file = Config.ANALYSIS_DIR / f"NIFTY50_INTEGRATED_WEEKLY_{analysis_date}.csv"
             df.to_csv(csv_file, index=False)
             logger.info(f"[SUCCESS] CSV results saved: {csv_file}")
+            required_outputs = [json_file, csv_file]
+            if any(not path.is_file() or path.stat().st_size == 0 for path in required_outputs):
+                logger.error("Critical failure: integrated analysis output is missing or empty")
+                return False
+        else:
+            logger.error("Critical failure: no stock analysis results were produced")
+            return False
         
         # Summary
         logger.info("\n" + "="*70)
@@ -1866,11 +1876,14 @@ def main():
         logger.info(f"Results: {successful} successful, {failed} failed")
         logger.info(f"Log file: {log_file}")
         logger.info("="*70)
+        return True
         
     except Exception as e:
         logger.error(f"Critical error: {e}")
         traceback.print_exc()
+        return False
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    sys.exit(0 if main() else 1)
