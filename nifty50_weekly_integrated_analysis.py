@@ -40,6 +40,7 @@ from pathlib import Path
 import traceback
 import warnings
 import sys
+from src.market_data_utils import flatten_yfinance_columns
 
 warnings.filterwarnings('ignore', category=FutureWarning)
 warnings.filterwarnings('ignore', category=DeprecationWarning)
@@ -807,7 +808,10 @@ class IntegratedDataFetcher:
             if data.empty or len(data) < Config.MIN_DATA_POINTS:
                 self.logger.warning(f"Market index: Insufficient data ({len(data)} bars)")
                 return None
-            
+            data = flatten_yfinance_columns(data)
+            if 'Close' not in data.columns:
+                self.logger.error("Market index data unavailable: Close column missing")
+                return None
             return data.sort_index().dropna()
         except Exception as e:
             self.logger.error(f"Market index fetch failed: {str(e)[:50]}")

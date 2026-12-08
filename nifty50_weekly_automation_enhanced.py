@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from src.technical_analysis import TechnicalAnalyzer
 from src.data_models import TechnicalMetrics
 from src.constants import TECHNICAL_THRESHOLDS
+from src.market_data_utils import flatten_yfinance_columns
 
 warnings.filterwarnings('ignore', category=FutureWarning)
 warnings.filterwarnings('ignore', category=DeprecationWarning)
@@ -821,6 +822,12 @@ class EnhancedAnalysisEngine:
             start_date = end_date - timedelta(days=Config.DAYS_LOOKBACK)
             index_data = yf.download('^NSEI', start=start_date, end=end_date, progress=False, timeout=30)
             if index_data is None or index_data.empty:
+                self.logger.error("Index data unavailable for relative strength: empty download")
+                self._index_cache = None
+                return None
+            index_data = flatten_yfinance_columns(index_data)
+            if 'Close' not in index_data.columns:
+                self.logger.error("Index data unavailable for relative strength: Close column missing")
                 self._index_cache = None
                 return None
             index_data = index_data.sort_index().dropna(subset=['Close'])

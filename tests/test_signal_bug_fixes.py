@@ -11,6 +11,8 @@ from src.enhanced_technical_analyzer import (
     StructuralLevels,
 )
 from nifty50_weekly_integrated_analysis import IntegratedAnalysisEngine
+from nifty50_weekly_integrated_analysis import IntegratedDataFetcher
+from nifty50_weekly_automation_enhanced import EnhancedAnalysisEngine
 
 
 def _fundamentals(category):
@@ -81,3 +83,41 @@ def test_rsi_handles_zero_loss_and_flat_prices():
     assert rising == 100
     assert falling == 0
     assert flat == 50
+
+
+def test_enhanced_index_data_flattens_yfinance_columns(monkeypatch):
+    import logging
+    import pandas as pd
+    import nifty50_weekly_automation_enhanced as enhanced_module
+
+    index_frame = pd.DataFrame(
+        {("Close", "^NSEI"): [100.0, 101.0, 102.0]},
+        index=pd.date_range("2025-01-01", periods=3),
+    )
+    monkeypatch.setattr(enhanced_module.yf, "download", lambda *args, **kwargs: index_frame.copy())
+    engine = EnhancedAnalysisEngine(logging.getLogger("synthetic-test"))
+
+    result = engine._get_index_data()
+
+    assert result is not None
+    assert not isinstance(result.columns, pd.MultiIndex)
+    assert result["Close"].tolist() == [100.0, 101.0, 102.0]
+
+
+def test_integrated_index_data_flattens_yfinance_columns(monkeypatch):
+    import logging
+    import pandas as pd
+    import nifty50_weekly_integrated_analysis as integrated_module
+
+    index_frame = pd.DataFrame(
+        {("Close", "^NSEI"): [float(value) for value in range(210)]},
+        index=pd.date_range("2025-01-01", periods=210),
+    )
+    monkeypatch.setattr(integrated_module.yf, "download", lambda *args, **kwargs: index_frame.copy())
+    fetcher = IntegratedDataFetcher(logging.getLogger("synthetic-test"))
+
+    result = fetcher.get_market_index_data(days=420)
+
+    assert result is not None
+    assert not isinstance(result.columns, pd.MultiIndex)
+    assert result["Close"].iloc[-1] == 209.0
