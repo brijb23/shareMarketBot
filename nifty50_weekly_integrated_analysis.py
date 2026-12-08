@@ -1483,12 +1483,19 @@ class IntegratedAnalysisEngine:
     def _calculate_rsi(self, close_prices, period=14):
         """Calculate RSI (Relative Strength Index)"""
         try:
-            deltas = close_prices.diff()
-            gains = (deltas[deltas > 0]).rolling(period).mean()
-            losses = (-deltas[deltas < 0]).rolling(period).mean()
-            rs = gains / (losses + 0.0001)
-            rsi = 100 - (100 / (1 + rs))
-            return float(rsi.iloc[-1]) if len(rsi) > 0 else 50.0
+            deltas = close_prices.astype(float).diff()
+            average_gain = deltas.clip(lower=0).rolling(period, min_periods=period).mean()
+            average_loss = (-deltas.clip(upper=0)).rolling(period, min_periods=period).mean()
+            gain = float(average_gain.iloc[-1])
+            loss = float(average_loss.iloc[-1])
+            if not np.isfinite(gain) or not np.isfinite(loss):
+                return 50.0
+            if loss == 0:
+                return 50.0 if gain == 0 else 100.0
+            if gain == 0:
+                return 0.0
+            relative_strength = gain / loss
+            return float(100 - (100 / (1 + relative_strength)))
         except:
             return 50.0
     

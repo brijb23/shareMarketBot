@@ -68,3 +68,16 @@ def test_breakout_setup_has_entry_relative_zone_and_range_target():
     assert setup.buy_zone_high == 111.1
     assert setup.target_zone_low == 120
     assert setup.rr_ratio is not None and setup.rr_ratio > 0
+
+
+def test_rsi_handles_zero_loss_and_flat_prices():
+    import pandas as pd
+
+    engine = IntegratedAnalysisEngine.__new__(IntegratedAnalysisEngine)
+    rising = engine._calculate_rsi(pd.Series(range(100, 116)), period=14)
+    falling = engine._calculate_rsi(pd.Series(range(116, 100, -1)), period=14)
+    flat = engine._calculate_rsi(pd.Series([100] * 16), period=14)
+
+    assert rising == 100
+    assert falling == 0
+    assert flat == 50
