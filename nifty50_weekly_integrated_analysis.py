@@ -885,7 +885,7 @@ class IntegratedDataFetcher:
                     'revenue_cagr_5yr': float(latest.get('revenue_cagr', 10.0)),
                     'eps_cagr_5yr': float(latest.get('revenue_cagr', 10.0)),  # Use revenue as proxy
                     'profit_cagr_5yr': float(latest.get('profit_cagr', 10.0)),
-                    'net_profit_margin': 10.0,  # Not in CSV, use default
+                    'net_profit_margin': float(latest.get('net_profit_margin', float('nan'))),
                     'dividend_yield': float(latest.get('dividend_yield', 2.0)),
                     'pe_percentile': 50.0,  # Not in CSV, use default
                     'debt_service_coverage': 2.0,  # Not in CSV, use default

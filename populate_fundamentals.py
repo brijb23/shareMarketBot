@@ -45,9 +45,15 @@ def fetch_fundamental_data(ticker):
             operating_cash_flow = 1000000000
         
         # Extract fundamental metrics
+        profit_margin = info.get('profitMargins')
         data = {
             'symbol': ticker,
             'date': datetime.now().strftime('%Y-%m-%d'),
+            'net_profit_margin': (
+                round(float(profit_margin) * 100, 1)
+                if profit_margin is not None
+                else None
+            ),
             'revenue_cagr': round(revenue_cagr, 1),
             'profit_cagr': round(profit_cagr, 1),
             'roce': round(info.get('returnOnAssets', 0.15) * 100, 1) if info.get('returnOnAssets') else 15.0,  # yfinance doesn't have ROCE, use ROA as proxy
